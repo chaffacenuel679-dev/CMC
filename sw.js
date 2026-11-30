@@ -2,7 +2,7 @@
 // - Les pages viennent toujours d'internet en priorité : l'application est donc toujours à jour.
 // - Sans connexion, une page « Pas de connexion internet » s'affiche au lieu d'une erreur.
 // - Les données (Firebase) ne sont jamais mises en cache ici.
-const VERSION = "cmc-v2";
+const VERSION = "cmc-v3";
 const FICHIERS = ["./hors-ligne.html", "./icones/icone-192.png", "./manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {
