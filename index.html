@@ -4,6 +4,23 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#1D4D3B" />
+<script>
+  // HTTPS obligatoire : une visite en http:// est renvoyée vers https:// (sauf en local)
+  if (location.protocol === "http:" && location.hostname.indexOf(".") > 0 && !/^[\d.]+$/.test(location.hostname)) location.replace("https:" + location.href.substring(5));
+</script>
+<meta name="description" content="Portail des résultats scolaires du Complexe Moderne des Collines (Savè) : bulletins, moyennes, rangs et classements des élèves, consultables par les élèves et leurs parents." />
+<link rel="canonical" href="https://chaffacenuel679-dev.github.io/CMC/" />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="fr_FR" />
+<meta property="og:site_name" content="CMC Résultats" />
+<meta property="og:title" content="Résultats scolaires — Complexe Moderne des Collines" />
+<meta property="og:description" content="Bulletins, moyennes et classements du Complexe Moderne des Collines (Savè), pour les élèves et leurs parents." />
+<meta property="og:url" content="https://chaffacenuel679-dev.github.io/CMC/" />
+<meta property="og:image" content="https://chaffacenuel679-dev.github.io/CMC/icones/apercu-partage.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Logo du Complexe Moderne des Collines, Savè" />
+<meta name="twitter:card" content="summary_large_image" />
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="apple-touch-icon" href="icones/apple-touch-icon.png" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -97,6 +114,9 @@
   .login-carte { width: 100%; max-width: 420px; background: var(--feuille); border: 1px solid var(--trait); border-radius: 18px; padding: 26px 22px; box-shadow: var(--ombre-forte); margin-top: -28px; position: relative; z-index: 4; }
   .login-carte h1 { font-size: 24px; margin: 4px 0 6px; }
   .login-carte .aide { margin: 0 0 22px; color: var(--encre-2); }
+  .pied-legal { margin-top: 10px !important; padding-top: 0 !important; border-top: 0 !important; }
+  .pied-legal a, .pied-legal-app a { color: var(--colline-2); text-decoration: underline; text-underline-offset: 2px; }
+  .pied-legal-app { margin: 26px 0 18px; text-align: center; font-size: 13px; color: var(--encre-2); }
   .login-carte .pied { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--trait); font-size: 13.5px; color: var(--encre-2); }
   .atouts { list-style: none; margin: 26px 0 0; padding: 0; display: none; gap: 12px; }
   .atouts li { display: flex; align-items: center; gap: 12px; font-size: 15px; color: rgba(255,255,255,.9); }
@@ -607,6 +627,7 @@
 
   /* ---------- Impression du bulletin (et « Enregistrer en PDF ») ---------- */
   .entete-impression, .pied-impression, .impression-refusee { display: none; }
+  @media print { .pied-legal-app { display: none; } }
   @media print {
     @page { size: A4; margin: 12mm; }
     *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -695,6 +716,7 @@
         <details class="aide-install" id="installer-android" hidden><summary>📲 Installer l'application</summary><p>Dans Chrome : menu <b>⋮</b> → <b>« Installer l'application »</b> (choisissez « Installer », pas « Créer un raccourci »).</p></details>
         <details class="aide-install" id="installer-ios" hidden><summary>📲 Installer l'application</summary><p>Dans Safari : <b>Partager</b> <span aria-hidden="true">⎋</span> → <b>« Sur l'écran d'accueil »</b>.</p></details>
         <p class="pied">🔒 Pour votre sécurité, fermer l'onglet ou le navigateur vous déconnecte.<br>Identifiants perdus ? Adressez-vous au secrétariat du CMC.</p>
+        <p class="pied pied-legal"><a href="confidentialite.html">Confidentialité et conditions d'utilisation</a></p>
       </form>
     </div>
   </div>
@@ -919,6 +941,7 @@
     </section>
   </main>
   <p class="pied-impression" id="pied-impression" aria-hidden="true"></p>
+  <p class="pied-legal-app"><a href="confidentialite.html" target="_blank" rel="noopener">Confidentialité et conditions d'utilisation</a></p>
 </div>
 
 <script type="module">

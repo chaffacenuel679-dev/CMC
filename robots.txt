@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://chaffacenuel679-dev.github.io/CMC/sitemap.xml
