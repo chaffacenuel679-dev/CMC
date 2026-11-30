@@ -117,6 +117,9 @@
   .pied-legal { margin-top: 10px !important; padding-top: 0 !important; border-top: 0 !important; }
   .pied-legal a, .pied-legal-app a { color: var(--colline-2); text-decoration: underline; text-underline-offset: 2px; }
   .pied-legal-app { margin: 26px 0 18px; text-align: center; font-size: 13px; color: var(--encre-2); }
+  .lien-oubli { margin: -4px 0 12px; text-align: right; }
+  .lien-oubli .lien { background: none; border: 0; padding: 4px 0; color: var(--colline-2); font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .lien-oubli .lien:disabled { opacity: .6; cursor: default; }
   .login-carte .pied { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--trait); font-size: 13.5px; color: var(--encre-2); }
   .atouts { list-style: none; margin: 26px 0 0; padding: 0; display: none; gap: 12px; }
   .atouts li { display: flex; align-items: center; gap: 12px; font-size: 15px; color: rgba(255,255,255,.9); }
@@ -718,6 +721,7 @@
             <button type="button" class="voir" data-voir="l-password" aria-label="Afficher le mot de passe">Afficher</button>
           </div>
         </div>
+        <p class="lien-oubli"><button type="button" class="lien" id="btn-oubli">Mot de passe oublié ?</button></p>
         <button class="btn plein" id="btn-login" type="submit">Se connecter</button>
         <div class="statut" id="status-login" role="alert"></div>
         <div class="installer" id="installer" hidden>
@@ -725,7 +729,7 @@
         </div>
         <details class="aide-install" id="installer-android" hidden><summary>📲 Installer l'application</summary><p>Dans Chrome : menu <b>⋮</b> → <b>« Installer l'application »</b> (choisissez « Installer », pas « Créer un raccourci »).</p></details>
         <details class="aide-install" id="installer-ios" hidden><summary>📲 Installer l'application</summary><p>Dans Safari : <b>Partager</b> <span aria-hidden="true">⎋</span> → <b>« Sur l'écran d'accueil »</b>.</p></details>
-        <p class="pied">🔒 Pour votre sécurité, fermer l'onglet ou le navigateur vous déconnecte.<br>Identifiants perdus ? Adressez-vous au secrétariat du CMC.</p>
+        <p class="pied">🔒 Pour votre sécurité, fermer l'onglet ou le navigateur vous déconnecte.<br>Aucun e-mail reçu ? Adressez-vous au secrétariat du CMC.</p>
         <p class="pied pied-legal"><a href="confidentialite.html">Confidentialité et conditions d'utilisation</a></p>
       </form>
     </div>
@@ -958,7 +962,7 @@
       <div class="champ"><label for="m-actuel">Mot de passe actuel</label><input type="password" id="m-actuel" autocomplete="current-password" required /></div>
       <div class="champ"><label for="m-nouveau">Nouveau mot de passe (8 caractères minimum, avec lettres et chiffres)</label><input type="password" id="m-nouveau" autocomplete="new-password" required /></div>
       <div class="champ"><label for="m-confirme">Confirmer le nouveau mot de passe</label><input type="password" id="m-confirme" autocomplete="new-password" required /></div>
-      <p class="aide-dlg">⚠️ Notez-le bien : le secrétariat ne peut pas retrouver un mot de passe oublié.</p>
+      <p class="aide-dlg">⚠️ Notez-le bien. En cas d'oubli, utilisez « Mot de passe oublié ? » sur la page de connexion : un lien sera envoyé à votre adresse e-mail.</p>
       <div class="statut" id="status-mdp" role="alert"></div>
       <div class="dlg-actions">
         <button class="btn contour" type="button" id="btn-mdp-annuler">Annuler</button>
@@ -975,7 +979,7 @@
   import {
     getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
     onAuthStateChanged, signOut, setPersistence, browserSessionPersistence, deleteUser,
-    EmailAuthProvider, reauthenticateWithCredential, updatePassword
+    EmailAuthProvider, reauthenticateWithCredential, updatePassword, sendPasswordResetEmail
   } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
   import {
     getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, deleteField, getDoc, getDocs,
@@ -999,6 +1003,7 @@
     initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider("6Les0zkuAAAAAJznHEaty7mHDCgkUcx9LFjwfuz-"), isTokenAutoRefreshEnabled: true });
   } catch (e) { console.error("App Check :", e); }
   const auth = getAuth(app);
+  auth.languageCode = "fr";   // e-mails Firebase (réinitialisation du mot de passe) en français
   // Connexion gardée seulement pour l'onglet ouvert : fermer l'onglet ou le navigateur déconnecte.
   // (Une session déjà ouverte avant cette version est aussi basculée dans ce mode.)
   const persistancePrete = setPersistence(auth, browserSessionPersistence).catch((e) => console.error("Persistance de session :", e));
@@ -1375,6 +1380,22 @@
     });
   });
 
+  // ---- Mot de passe oublié : Firebase envoie un lien de réinitialisation à l'adresse saisie ----
+  // Le message est le même que l'adresse existe ou non (on ne révèle pas quelles adresses sont inscrites).
+  $("btn-oubli").addEventListener("click", () => {
+    const email = $("l-email").value.trim();
+    if (!email) { showStatus("status-login", "Saisissez d'abord votre adresse e-mail ci-dessus, puis cliquez sur « Mot de passe oublié ? ».", false); $("l-email").focus(); return; }
+    const erreur = verifierEmail(email);
+    if (erreur) { showStatus("status-login", erreur, false); $("l-email").focus(); return; }
+    occupe($("btn-oubli"), async () => {
+      try {
+        await sendPasswordResetEmail(auth, email);
+        showStatus("status-login", "Si cette adresse est inscrite, un e-mail vient d'être envoyé à " + email + ". Ouvrez le lien qu'il contient pour choisir un nouveau mot de passe (pensez à regarder dans les spams).", true);
+      } catch (e) {
+        showStatus("status-login", e && e.code === "auth/too-many-requests" ? "Trop de demandes : réessayez dans quelques minutes." : messageErreur(e), false);
+      }
+    });
+  });
   $("form-login").addEventListener("submit", (ev) => {
     ev.preventDefault();
     const email = $("l-email").value.trim();
