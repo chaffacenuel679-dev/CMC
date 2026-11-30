@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://chaffacenuel679-dev.github.io/CMC/sitemap.xml
+Sitemap: https://cmc-lss.vercel.app/sitemap.xml
