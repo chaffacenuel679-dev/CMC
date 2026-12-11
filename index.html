@@ -1042,11 +1042,16 @@
     return String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
   }
   function present(v) { return v !== null && v !== undefined && !isNaN(v); }
-  function fmt(v, d) { return present(v) ? Number(v).toFixed(d).replace(".", ",") : "—"; }
+  // Aucune moyenne n'est arrondie : on coupe (troncature) aux décimales affichées.
+  // MARGE corrige les erreurs de calcul en virgule flottante (10,333 calculé 10,33299999…), elle n'arrondit rien.
+  const MARGE = 1e-9;
+  function tronque(v, d) { const p = Math.pow(10, d); return Math.trunc(Number(v) * p + (v >= 0 ? MARGE : -MARGE)) / p; }
+  function estAdmis(m) { return present(m) && m >= 10 - MARGE; }
+  function fmt(v, d) { return present(v) ? tronque(v, d).toFixed(d).replace(".", ",") : "—"; }
   // Note saisie : affichée telle quelle (14 ; 14,5 ; 14,25)
   function fmtNote(v) { return String(Math.round(Number(v) * 100) / 100).replace(".", ","); }
   // Vert si >= 10, rouge sinon : utilisé pour les notes et les moyennes semestrielles/annuelles, jamais pour les moyennes par matière
-  function clsNote(v) { return present(v) ? (v >= 10 ? "n-ok" : "n-ko") : ""; }
+  function clsNote(v) { return present(v) ? (v >= 10 - MARGE ? "n-ok" : "n-ko") : ""; }
   function rangTexte(r) { return r === 1 ? "1er" : r + "e"; }
   function trierClasses(liste) {
     return liste.slice().sort((a, b) => {
@@ -1327,7 +1332,7 @@
     const avec = liste.filter((x) => x.moyenne !== null).sort((a, b) => b.moyenne - a.moyenne);
     const sans = liste.filter((x) => x.moyenne === null);
     let rang = 0, vus = 0, dernier = null;
-    avec.forEach((item) => { vus++; if (item.moyenne !== dernier) { rang = vus; dernier = item.moyenne; } item.rang = rang; });
+    avec.forEach((item) => { vus++; if (dernier === null || Math.abs(item.moyenne - dernier) > MARGE) { rang = vus; dernier = item.moyenne; } item.rang = rang; });
     sans.forEach((item) => { item.rang = null; });
     return avec.concat(sans);
   }
@@ -1343,7 +1348,7 @@
   const avecSexe = (o) => { const sx = sexeDe(o.uid); return sx ? Object.assign(o, { sexe: sx }) : o; };
   function tauxReussite(liste) {
     const avecMoyenne = liste.filter((x) => x.moyenne !== null);
-    const admis = avecMoyenne.filter((x) => x.moyenne >= 10).length;
+    const admis = avecMoyenne.filter((x) => estAdmis(x.moyenne)).length;
     return avecMoyenne.length > 0 ? Math.round((admis / avecMoyenne.length) * 100) : null;   // personne de classé : pas de taux
   }
 
@@ -2264,7 +2269,7 @@
     const dejaAilleurs = lignes.filter((l) => clotureAilleurs(l.data, classe));
     let liste = lignes.filter((l) => !clotureAilleurs(l.data, classe)).map((l) => {
       const moy = moyenneGenerale((l.data && l.data.notes) || {}, bareme);
-      return { uid: l.el.uid, nom: l.el.nom, moyenne: moy !== null ? parseFloat(moy.toFixed(3)) : null, data: l.data };
+      return { uid: l.el.uid, nom: l.el.nom, moyenne: moy, data: l.data };
     });
     liste = classerAvecEgalites(liste);
     if (!confirmer(liste.filter((x) => x.moyenne === null).map((x) => x.nom), dejaAilleurs.map((l) => l.el.nom + " (" + l.data.classe + ")"))) return;
@@ -2313,7 +2318,7 @@
     const dejaAilleurs = lignes.filter((l) => clotureAilleurs(l.d2, classe));
     let listeS2 = lignes.filter((l) => !clotureAilleurs(l.d2, classe)).map((l) => {
       const moy = moyenneGenerale((l.d2 && l.d2.notes) || {}, bareme);
-      return { uid: l.el.uid, nom: l.el.nom, moyenne: moy !== null ? parseFloat(moy.toFixed(3)) : null, d1: l.d1, d2: l.d2 };
+      return { uid: l.el.uid, nom: l.el.nom, moyenne: moy, d1: l.d1, d2: l.d2 };
     });
     listeS2 = classerAvecEgalites(listeS2);
     if (!confirmer(listeS2.filter((x) => x.moyenne === null).map((x) => x.nom), dejaAilleurs.map((l) => l.el.nom + " (" + l.d2.classe + ")"))) return;
@@ -2335,7 +2340,7 @@
         // Arrivé après la clôture du 1er semestre : ses éventuelles notes du 1er semestre sont
         // verrouillées maintenant, hors classement (le classement publié du 1er semestre ne change pas).
         const m = moyenneGenerale((item.d1 && item.d1.notes) || {}, bareme);
-        moyS1 = m !== null ? parseFloat(m.toFixed(3)) : null;
+        moyS1 = m;
         if (item.d1) {
           await setDoc(doc(db, "bulletins", idBulletin(item.uid, 1)), {
             eleve_id: item.uid, classe, semestre: 1, annee_scolaire: ANNEE_SCOLAIRE,
@@ -2345,20 +2350,20 @@
       }
       // Moyenne annuelle = (S1 + 2 × S2) / 3 ; sans aucune note au 1er semestre, celle du 2nd semestre
       let moyAnnuelle = null;
-      if (item.moyenne !== null) moyAnnuelle = present(moyS1) ? parseFloat(((item.moyenne * 2 + moyS1) / 3).toFixed(3)) : item.moyenne;
+      if (item.moyenne !== null) moyAnnuelle = present(moyS1) ? (item.moyenne * 2 + moyS1) / 3 : item.moyenne;
       listeAnnuel.push({ uid: item.uid, nom: item.nom, moyenne: moyAnnuelle });
     }
     listeAnnuel = classerAvecEgalites(listeAnnuel);
     for (const item of listeAnnuel) {
       await setDoc(doc(db, "bulletins", idBulletinAnnuel(item.uid)), {
         eleve_id: item.uid, classe, annee_scolaire: ANNEE_SCOLAIRE,
-        moyenne_annuelle: item.moyenne, rang_annuel: item.rang, admis: item.moyenne !== null && item.moyenne >= 10, effectif: listeAnnuel.length
+        moyenne_annuelle: item.moyenne, rang_annuel: item.rang, admis: estAdmis(item.moyenne), effectif: listeAnnuel.length
       });
     }
     const tauxS2 = tauxReussite(listeS2);
     const tauxAnnuel = tauxReussite(listeAnnuel);
     const classementS2 = listeS2.map((x) => avecSexe({ uid: x.uid, nom: x.nom, moyenne: x.moyenne, rang: x.rang }));
-    const classementAnnuel = listeAnnuel.map((x) => avecSexe({ uid: x.uid, nom: x.nom, moyenne: x.moyenne, rang: x.rang, admis: x.moyenne !== null && x.moyenne >= 10 }));
+    const classementAnnuel = listeAnnuel.map((x) => avecSexe({ uid: x.uid, nom: x.nom, moyenne: x.moyenne, rang: x.rang, admis: estAdmis(x.moyenne) }));
     const uids = listeS2.map((x) => x.uid);
     await setDoc(doc(db, "statistiques_classe", idStats(classe, 2)), {
       classe, semestre: 2, annee_scolaire: ANNEE_SCOLAIRE, taux_reussite: tauxS2, classement: classementS2, eleves_uids: uids, effectif: listeS2.length
@@ -2420,7 +2425,7 @@
       const admisParUid = {}, admisParNom = {};
       let avecUid = false;
       if (st && st.exists()) (st.data().classement || []).forEach((x) => {
-        const a = x.admis !== undefined ? x.admis : (x.moyenne !== null && x.moyenne >= 10);
+        const a = x.admis !== undefined ? x.admis : estAdmis(x.moyenne);
         if (x.uid) { admisParUid[x.uid] = a; avecUid = true; }
         if (x.nom) admisParNom[x.nom] = a;
       });
@@ -2677,7 +2682,7 @@
   // Moyenne : rouge si elle est sous 10 (comme sur le site), en gras sur une ligne de total
   const xlMoy = (v, z, total) => {
     const c = xlNb(v, z);
-    if (typeof v === "number" && v < 10) c.s = total ? STY_XL.totalRouge : STY_XL.rouge;
+    if (typeof v === "number" && !estAdmis(v)) c.s = total ? STY_XL.totalRouge : STY_XL.rouge;
     else if (total) c.s = STY_XL.totalNombre;
     return c;
   };
@@ -2778,7 +2783,7 @@
     };
     return "﻿" + [colonnes.join(";")].concat(lignes.map((l) => colonnes.map((c) => cellule(l[c])).join(";"))).join("\r\n");
   }
-  const arrondi = (v, d) => present(v) ? Math.round(v * Math.pow(10, d)) / Math.pow(10, d) : undefined;
+  const arrondi = (v, d) => present(v) ? tronque(v, d) : undefined;   // tronque, n'arrondit plus
   const COLS_RESULTATS = ["Année", "Classe", "Élève", "Sexe", "Moyenne S1", "Rang S1", "Moyenne S2", "Rang S2", "Moyenne annuelle", "Rang annuel", "Statut annuel"];
   const COLS_NOTES = ["Année", "Classe", "Élève", "Semestre", "Matière", "Coef", "Interro 1", "Interro 2", "Interro 3", "Moy. interros", "Devoir 1", "Devoir 2", "Moyenne /20", "Points"];
   const COLS_STATS = ["Année", "Classe", "Période", "Groupe", "Effectif", "Élèves classés", "Ayant la moyenne", "% ayant la moyenne", "N'ayant pas la moyenne", "% n'ayant pas la moyenne", "Moyenne du groupe", "Plus forte", "Plus faible"];
@@ -2791,7 +2796,7 @@
     groupes.push(["Total", entrees, effectifTotal]);
     return groupes.map(([groupe, liste, eff]) => {
       const moys = liste.map((x) => x.moyenne).filter(present);
-      const oui = moys.filter((m) => m >= 10).length, non = moys.length - oui;
+      const oui = moys.filter((m) => estAdmis(m)).length, non = moys.length - oui;
       const pc = (n) => moys.length ? arrondi((n * 100) / moys.length, 1) : undefined;
       return { "Année": annee, "Classe": classe, "Période": periode, "Groupe": groupe, "Effectif": eff ?? liste.length, "Élèves classés": moys.length,
         "Ayant la moyenne": oui, "% ayant la moyenne": pc(oui), "N'ayant pas la moyenne": non, "% n'ayant pas la moyenne": pc(non),
@@ -3391,7 +3396,7 @@
       const a = bulletinAnnuel;
       const eff = a.effectif || data.effectif || null;
       h += "<div class='ligne f-annuel'><div class='annuel-carte'>" +
-        "<div><span class='lib'>Moyenne annuelle</span><b class='" + (a.moyenne_annuelle >= 10 ? "valeur-ok" : "valeur-ko") + "'>" + fmt(a.moyenne_annuelle, 3) + "</b></div>" +
+        "<div><span class='lib'>Moyenne annuelle</span><b class='" + (estAdmis(a.moyenne_annuelle) ? "valeur-ok" : "valeur-ko") + "'>" + fmt(a.moyenne_annuelle, 3) + "</b></div>" +
         "<div><span class='lib'>Rang annuel</span><b>" + medaille(a.rang_annuel) + (a.rang_annuel ? rangTexte(a.rang_annuel) : "—") + "</b>" + (eff ? " <span class='lib' style='display:inline'>sur " + eff + "</span>" : "") + "</div>" +
         "<span class='badge " + (a.admis ? "ok'>🎉 Admis" : "ko'>Non admis") + "</span></div></div>";
     } else if (bulletinAnnuel) {
