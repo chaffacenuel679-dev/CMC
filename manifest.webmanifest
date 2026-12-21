@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "CMC Résultats — Complexe Moderne des Collines",
-  "short_name": "CMC Résultats",
+  "name": "Résultats CMC",
+  "short_name": "Résultats CMC",
   "description": "Bulletins, moyennes et classements du Complexe Moderne des Collines (Savè).",
   "lang": "fr",
   "start_url": "./",
