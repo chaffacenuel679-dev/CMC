@@ -3863,8 +3863,8 @@
     const refuse = () => inviter("Les notifications sont bloquées", "Pour recevoir les messages de l'école : ouvrez les réglages du navigateur (ou de l'application) pour ce site, puis autorisez les <b>notifications</b>.");
     const proposer = () => {
       $("btn-notif-oui").onclick = (ev) => occupe(ev.currentTarget, () => activer().catch((e) => { console.error(e); showStatus("status-notif", e && e.code ? messageErreur(e) : "L'activation a échoué. Vérifiez votre connexion, puis réessayez.", false); }));
-      inviter("Activer les notifications ?", (admin ? "Recevez sur cet appareil les annonces envoyées à toute l'école : vous verrez ainsi qu'elles sont bien parties."
-        : "Résultats, fêtes, réunions : recevez-les gratuitement sur cet appareil, comme un message WhatsApp, même application fermée.") + " <small>Sur votre appareil personnel uniquement.</small>", true);
+      inviter("Activer les notifications ?", (admin ? "Recevez les annonces envoyées à toute l'école."
+        : "Recevez les résultats et les annonces de l'école."), true);
     };
     let coupe = false; try { coupe = localStorage.getItem("cmc_notif_non_" + uid) === "1"; } catch (e) {}
     if (Notification.permission === "granted" && sub && !coupe) { try { await activer(); } catch (e) { console.warn("Abonnement :", e); } return; }
