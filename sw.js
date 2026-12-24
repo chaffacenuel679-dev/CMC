@@ -2,7 +2,7 @@
 // - Les pages viennent toujours d'internet en priorité : l'application est donc toujours à jour.
 // - Sans connexion, une page « Pas de connexion internet » s'affiche au lieu d'une erreur.
 // - Les données (Firebase) ne sont jamais mises en cache ici.
-const VERSION = "cmc-v5";
+const VERSION = "cmc-v6";
 const FICHIERS = ["./hors-ligne.html", "./icones/icone-192.png", "./manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {
@@ -32,4 +32,22 @@ self.addEventListener("fetch", (e) => {
     }
     return r;
   }).catch(() => caches.match(req)));
+});
+
+// ---- Notifications de l'école (reçues même quand l'application est fermée) ----
+self.addEventListener("push", (e) => {
+  let d = {};
+  try { d = e.data.json(); } catch (err) { /* message illisible : texte par défaut */ }
+  e.waitUntil(self.registration.showNotification(d.titre || "Résultats CMC", {
+    body: d.texte || "Nouvelle information de l'école.", icon: "./icones/icone-192.png", badge: "./icones/badge-96.png",
+    lang: "fr", tag: d.id || "cmc", renotify: true, vibrate: [120, 60, 120]
+  }));
+});
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((fenetres) => {
+    const f = fenetres.find((w) => new URL(w.url).origin === self.location.origin);
+    if (f) { f.postMessage({ type: "ouvrir-annonces" }); return f.focus(); }
+    return self.clients.openWindow("./#annonces");
+  }));
 });

@@ -56,7 +56,9 @@
   <ul>
     <li><b>L'identité de l'élève</b> : nom, sexe, classe, adresse e-mail servant d'identifiant de connexion.</li>
     <li><b>Les résultats scolaires</b> : notes, moyennes, rangs, décision de fin d'année, pour chaque semestre.</li>
-    <li><b>Les comptes du personnel</b> : nom et adresse e-mail des administrateurs.</li>
+    <li><b>Les comptes du personnel</b> : nom et adresse e-mail des administrateurs et des enseignants, matières et classes confiées à chaque enseignant.</li>
+    <li><b>Les annonces de l'école</b>, dont certains messages personnels adressés à un élève et à sa famille.</li>
+    <li><b>Si vous activez les notifications</b> : l'adresse technique de l'appareil fournie par votre navigateur (elle ne contient ni numéro de téléphone, ni position).</li>
   </ul>
   <p>Le mot de passe est géré par le service d'authentification de Google (Firebase) : il n'est jamais enregistré en clair sur le portail et personne à l'école ne peut le lire. Il est communiqué à la famille une seule fois, à l'inscription.</p>
 
@@ -72,6 +74,8 @@
   <ul>
     <li><b>Un élève (ou ses parents)</b> voit uniquement ses propres bulletins, ainsi que le <b>classement de sa classe</b> : les noms, moyennes et rangs des élèves de la même classe y figurent.</li>
     <li><b>Les administrateurs</b> de l'établissement voient l'ensemble des élèves, des notes et des archives.</li>
+    <li><b>Un enseignant</b> voit les élèves et les bulletins de ses classes, et saisit seulement les notes de ses matières.</li>
+    <li>Un <b>message personnel</b> (discipline, par exemple) n'est lisible que par l'élève concerné, sa famille et l'administration.</li>
     <li>Un élève ne peut jamais consulter les bulletins d'un autre élève, ni ceux d'une autre classe.</li>
   </ul>
 
@@ -87,7 +91,9 @@
     <li>le maintien de votre connexion et de la page affichée tant que l'onglet reste ouvert (elle est effacée à la fermeture de l'onglet ou à la déconnexion) ;</li>
     <li>pour les administrateurs, le dernier choix de classe dans l'écran de clôture ;</li>
     <li>la protection contre les robots de Google (reCAPTCHA, utilisée par Firebase App Check), qui peut déposer un cookie technique de sécurité ;</li>
-    <li>l'application installable (service worker) qui affiche un message lorsque la connexion internet est coupée.</li>
+    <li>l'application installable (service worker) qui affiche un message lorsque la connexion internet est coupée et reçoit les notifications ;</li>
+    <li>les notifications, uniquement si vous les acceptez : elles passent, chiffrées, par le service de votre navigateur (Google, Apple, Mozilla ou Microsoft). Un message personnel n'y est jamais détaillé, et vous pouvez les désactiver à tout moment ;</li>
+    <li>la date de votre dernière lecture des annonces.</li>
   </ul>
 
   <h3>Combien de temps ?</h3>
