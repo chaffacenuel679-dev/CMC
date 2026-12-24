@@ -237,6 +237,24 @@
   .nav-item[aria-current=page] { background: var(--colline-pale); color: var(--colline); box-shadow: inset 3px 0 0 var(--corail); }
   .nav-annee { display: none; }
   .contenu { padding: 18px 14px 60px; min-width: 0; }
+  #btn-menu, .menu-tete, .menu-compte, .menu-voile { display: none; }
+  @media screen and (max-width: 959px) {
+    body[data-role="admin"][data-ecran="admin"] .barre { position: sticky; top: 0; z-index: 20; }
+    body[data-role="admin"] #btn-menu { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; }
+    body[data-role="admin"]:has(#vue-admin.mode-bulletin) #btn-menu { display: none; }
+    body[data-role="admin"] #btn-mdp, body[data-role="admin"] #btn-deconnexion, body[data-role="admin"] .barre .qui { display: none; }
+    body[data-role="admin"] .nav { display: none; position: fixed; inset: 0 0 0 auto; z-index: 41; width: min(310px, 86vw); padding: 10px 12px 20px; border: 0; background: var(--feuille); overflow-y: auto; overscroll-behavior: contain; box-shadow: -14px 0 40px rgba(0,0,0,.28); }
+    body[data-role="admin"].menu-ouvert .nav { display: block; animation: menu-entre .18s ease-out; }
+    body[data-role="admin"].menu-ouvert .menu-voile { display: block; position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.45); }
+    body.menu-ouvert { overflow: hidden; }
+    body[data-role="admin"] .nav-liste { flex-direction: column; gap: 2px; padding: 0; overflow: visible; }
+    body[data-role="admin"] .nav-item { width: 100%; height: 46px; font-size: 15px; }
+    body[data-role="admin"] .menu-tete { display: flex; align-items: center; justify-content: space-between; padding: 0 0 6px 13px; font-family: var(--titre); font-size: 19px; }
+    .menu-tete button { width: 44px; height: 44px; border: 0; border-radius: 9px; background: transparent; color: var(--encre-2); font-size: 18px; cursor: pointer; }
+    body[data-role="admin"] .menu-compte { display: block; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--trait); }
+  }
+  @keyframes menu-entre { from { transform: translateX(40px); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { body .nav { animation: none !important; } }
   @media (min-width: 960px) {
     .admin { display: grid; grid-template-columns: 240px 1fr; gap: 28px; padding: 0 20px; }
     .nav { top: 0; align-self: start; border: 0; padding-top: 26px; background: transparent; }
@@ -704,7 +722,7 @@
   @media print { .hors-connexion { display: none; } }
 
   /* ---------- Enseignants, annonces, notifications, évolution ---------- */
-  body[data-role="prof"] .nav-item:not([data-tab="notes"]):not([data-tab="infos"]), body:not([data-role="prof"]) .nav-item[data-tab="infos"] { display: none; }
+  body[data-role="prof"] .nav-item[data-tab]:not([data-tab="notes"]):not([data-tab="infos"]), body:not([data-role="prof"]) .nav-item[data-tab="infos"] { display: none; }
   textarea { width: 100%; min-height: 110px; padding: 11px 13px; border: 1px solid var(--trait); border-radius: 10px; background: var(--feuille); font: inherit; font-size: 16px; color: inherit; resize: vertical; }
   .prof-info { margin: 0 0 14px; }
   .cases { border: 0; margin: 0 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
@@ -724,8 +742,8 @@
   .an-tete { display: flex; gap: 12px; align-items: flex-start; } .an-tete > div { flex: 1; min-width: 0; } .an-ico { font-size: 24px; line-height: 1.2; }
   .annonce h3 { margin: 0 !important; font-size: 17px !important; overflow-wrap: anywhere; } .annonce small { color: var(--encre-2); font-size: 13px; } .annonce p { margin: 8px 0 0; white-space: pre-line; overflow-wrap: anywhere; }
   .puce-neuf { display: inline-block; padding: 1px 8px; border-radius: 99px; background: var(--colline-pale); color: var(--colline); font: 700 12px/1.6 var(--texte); vertical-align: 2px; }
-  .notif-bloc { display: flex; gap: 14px; margin-bottom: 16px; padding: 16px; border-radius: 14px; background: var(--colline-pale); border: 1px solid #BFD8CB; } .notif-bloc b { font-size: 16.5px; } .notif-bloc p { margin: 4px 0 12px; } .notif-ico { font-size: 28px; line-height: 1.1; }
-  .notif-bloc .notif-actions { display: flex; flex-wrap: wrap; gap: 10px; } .notif-ok { margin: 0 0 14px; font-size: 13.5px; color: var(--encre-2); }
+  .dlg-notif { text-align: center; } .dlg-notif h2 { margin: 8px 0; } .dlg-notif p { margin: 0 0 16px; } .dlg-notif small { display: block; margin-top: 8px; color: var(--encre-2); font-size: 13.5px; } .notif-ico { font-size: 38px; line-height: 1.1; }
+  .dlg-notif .notif-actions { display: grid; gap: 10px; margin-top: 12px; } .notif-ok { margin: 0 0 14px; font-size: 13.5px; color: var(--encre-2); }
   .notif-ok .lien { background: none; border: 0; padding: 8px 4px; color: var(--colline-2); font-weight: 700; text-decoration: underline; cursor: pointer; }
   .eleve-onglets { margin-bottom: 16px; }
   .v-evolution, .v-annonces { display: none; }
@@ -744,7 +762,7 @@
   .evo-echelle div { position: relative; height: 18px; } .evo-echelle i { position: absolute; transform: translateX(-50%); font-style: normal; font-size: 12px; color: var(--encre-2); }
   .evo-bulle { position: fixed; z-index: 70; max-width: calc(100vw - 16px); padding: 7px 11px; border-radius: 8px; background: var(--encre); color: #fff; font-size: 13.5px; pointer-events: none; } .evo-bulle[hidden] { display: none; }
   @media (max-width: 480px) {
-    .eleve-onglets { display: flex; } .eleve-onglets button { flex: 1; padding: 0 6px; font-size: 13.5px; position: relative; } .eleve-onglets .pastille { position: absolute; top: -7px; right: -3px; } .notif-bloc { padding: 12px 14px; gap: 10px; margin-bottom: 14px; } .notif-bloc p { font-size: 14px; margin-bottom: 10px; } .notif-ico { font-size: 22px; } .evo-choix .segment { display: flex; width: 100%; } .evo-choix .segment button { flex: 1; padding: 0 4px; font-size: 13.5px; }
+    .eleve-onglets { display: flex; } .eleve-onglets button { flex: 1; padding: 0 6px; font-size: 13.5px; position: relative; } .eleve-onglets .pastille { position: absolute; top: -7px; right: -3px; } .evo-choix .segment { display: flex; width: 100%; } .evo-choix .segment button { flex: 1; padding: 0 4px; font-size: 13.5px; }
     .evo-ligne, .evo-echelle { grid-template-columns: 104px 1fr 46px; gap: 8px; } .evo-cartes { grid-template-columns: 1fr 1fr; } .f-verdict { flex-wrap: wrap; height: auto !important; }
   }
 </style>
@@ -756,7 +774,12 @@
 <div id="ecran-chargement" class="ecran">
   <div class="chargement" role="status">
     <span class="sceau" aria-hidden="true"></span>
-    <span>Chargement du portail…</span>
+    <span id="chargement-attente">Chargement du portail…</span>
+    <div id="profil-erreur" class="chargement-lent" hidden>
+      <p id="profil-erreur-texte"></p>
+      <button class="btn" type="button" onclick="location.reload()">Réessayer</button>
+      <button class="btn contour" type="button" id="btn-erreur-deconnexion">Déconnexion</button>
+    </div>
     <div id="chargement-lent" class="chargement-lent" hidden>
       <p><b>Le chargement est plus long que prévu.</b><br>Vérifiez votre connexion internet, puis réessayez.</p>
       <button class="btn" type="button" onclick="location.reload()">Réessayer</button>
@@ -771,7 +794,7 @@
     var lent = document.getElementById("chargement-lent"), minuteur = null;
     function suivre() {
       clearTimeout(minuteur); lent.hidden = true;
-      if (document.body.dataset.ecran === "chargement") minuteur = setTimeout(function () { lent.hidden = false; }, 12000);
+      if (document.body.dataset.ecran === "chargement") minuteur = setTimeout(function () { lent.hidden = !document.getElementById("profil-erreur").hidden; }, 12000);
     }
     suivre();
     new MutationObserver(suivre).observe(document.body, { attributes: true, attributeFilter: ["data-ecran"] });
@@ -822,7 +845,7 @@
         </div>
         <details class="aide-install" id="installer-android" hidden><summary>📲 Installer l'application</summary><p>Dans Chrome : menu <b>⋮</b> → <b>« Installer l'application »</b> (choisissez « Installer », pas « Créer un raccourci »).</p></details>
         <details class="aide-install" id="installer-ios" hidden><summary>📲 Installer l'application</summary><p>Dans Safari : <b>Partager</b> <span aria-hidden="true">⎋</span> → <b>« Sur l'écran d'accueil »</b>.</p></details>
-        <p class="pied">🔒 Pour votre sécurité, fermer l'onglet ou le navigateur vous déconnecte.<br>Aucun e-mail reçu ? Adressez-vous au secrétariat du CMC.</p>
+        <p class="pied">🔒 Vous restez connecté sur cet appareil. S'il est partagé, touchez « Déconnexion » après usage.<br>Aucun e-mail reçu ? Adressez-vous au secrétariat du CMC.</p>
         <p class="pied pied-legal"><a href="confidentialite.html">Confidentialité et conditions d'utilisation</a></p>
       </form>
     </div>
@@ -838,6 +861,7 @@
       <span class="qui" id="barre-nom"></span>
       <button class="btn" id="btn-mdp" type="button" title="Changer mon mot de passe" aria-label="Changer mon mot de passe">🔑<span class="lib-mdp"> Mot de passe</span></button>
       <button class="btn" id="btn-deconnexion" type="button">Déconnexion</button>
+      <button class="btn" id="btn-menu" type="button" aria-expanded="false" aria-controls="menu-admin"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg> Menu</button>
     </div>
   </header>
 
@@ -850,7 +874,9 @@
 
   <!-- ===== Vue administration ===== -->
   <div id="vue-admin" class="admin">
-    <nav class="nav" aria-label="Administration">
+    <div class="menu-voile" id="menu-voile"></div>
+    <nav class="nav" id="menu-admin" aria-label="Administration">
+      <div class="menu-tete"><b>Menu</b><button type="button" id="btn-menu-fermer" aria-label="Fermer le menu">✕</button></div>
       <div class="nav-liste">
         <button class="nav-item" data-tab="resume" aria-current="page" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
@@ -887,6 +913,10 @@
           Administrateurs</button>
       </div>
       <div class="nav-annee">Année scolaire active<b id="annee-active">—</b></div>
+      <div class="menu-compte">
+        <button class="nav-item" type="button" data-relais="btn-mdp"><span aria-hidden="true">🔑</span> Changer mon mot de passe</button>
+        <button class="nav-item" type="button" data-relais="btn-deconnexion"><span aria-hidden="true">🚪</span> Déconnexion</button>
+      </div>
     </nav>
 
     <main class="contenu">
@@ -1032,6 +1062,7 @@
       </section>
       <section id="panel-annonces" class="panneau panneau-admin">
         <h2>📢 Annonces</h2>
+        <div id="an-notif"></div>
         <p class="intro">Elles s'affichent dans le portail et arrivent sur les téléphones abonnés. Les résultats sont annoncés automatiquement à chaque clôture. <b id="an-abonnes"></b></p>
         <div class="grille-form deux">
           <div class="champ"><label for="an-type">Type</label><select id="an-type"><option value="info">📢 Information</option><option value="fete">🎉 Fête ou journée culturelle</option><option value="reunion">👥 Réunion</option><option value="examen">📝 Examen ou devoir</option><option value="discipline">⚠️ Discipline</option></select></div>
@@ -1121,6 +1152,13 @@
     </section>
   </main>
   <p class="pied-impression" id="pied-impression" aria-hidden="true"></p>
+  <dialog id="dlg-notif" class="dlg-mdp dlg-notif" aria-labelledby="dlg-notif-titre">
+    <div class="notif-ico" aria-hidden="true">🔔</div>
+    <h2 id="dlg-notif-titre"></h2>
+    <p id="dlg-notif-texte"></p>
+    <div class="statut" id="status-notif" role="status"></div>
+    <div class="notif-actions"><button class="btn" type="button" id="btn-notif-oui">Activer</button><button class="btn contour" type="button" id="btn-notif-non">Plus tard</button></div>
+  </dialog>
   <dialog id="dlg-mdp" class="dlg-mdp" aria-labelledby="dlg-mdp-titre">
     <form id="form-mdp" method="dialog" novalidate>
       <h2 id="dlg-mdp-titre">🔑 Changer mon mot de passe</h2>
@@ -1143,7 +1181,7 @@
   import { initializeAppCheck, ReCaptchaEnterpriseProvider, getToken } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app-check.js";
   import {
     getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
-    onAuthStateChanged, signOut, setPersistence, browserSessionPersistence, deleteUser,
+    onAuthStateChanged, signOut, setPersistence, indexedDBLocalPersistence, browserLocalPersistence, deleteUser,
     EmailAuthProvider, reauthenticateWithCredential, updatePassword, sendPasswordResetEmail
   } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
   import {
@@ -1172,7 +1210,8 @@
   auth.languageCode = "fr";   // e-mails Firebase (réinitialisation du mot de passe) en français
   // Connexion gardée seulement pour l'onglet ouvert : fermer l'onglet ou le navigateur déconnecte.
   // (Une session déjà ouverte avant cette version est aussi basculée dans ce mode.)
-  const persistancePrete = setPersistence(auth, browserSessionPersistence).catch((e) => console.error("Persistance de session :", e));
+  // Le compte reste connecté sur l'appareil, même application fermée, jusqu'au clic sur « Déconnexion »
+  const persistancePrete = setPersistence(auth, indexedDBLocalPersistence).catch(() => setPersistence(auth, browserLocalPersistence)).catch((e) => console.error("Persistance de session :", e));
   const db = getFirestore(app);
 
   // ================= BARÈME : coefficients par classe (modifiable) =================
@@ -1447,11 +1486,12 @@
         if (avant !== ANNEE_SCOLAIRE && stopAnnonces) { stopAnnonces(); stopAnnonces = null; if ($("panel-annonces").classList.contains("actif")) demarrerAnnoncesAdmin(); }
         if (avant !== ANNEE_SCOLAIRE && estProf()) { grilleModifiee = false; location.reload(); return; }   // nouvelle année : tout recommence
         if (avant !== ANNEE_SCOLAIRE && session && session.profil.role === "eleve") {
-          afficherBulletinEleve(session.uid, session.profil.nom, session.profil.classe);
+          ecouterEleve(session.uid);
+          preparerLecteur($("annonces-eleve"), $("notif-eleve"));
         }
         if (avant !== ANNEE_SCOLAIRE && session && session.profil.role === "admin") {
-          etatClotures = {}; resumeCharge = false;
-          if (resumeActif()) chargerResume();
+          etatClotures = {}; resumeCharge = false; arreterClotures(); arreterManquantes();
+          if (resumeActif()) chargerResume(); else ecouterClotures();
         }
       }, (err) => {
         console.error("Lecture de l'année active impossible :", err);
@@ -1460,8 +1500,9 @@
     });
   }
   function arreterEcouteurs() {
-    [stopAnnee, stopEleves, stopCorbeille, stopProfs, stopAnnonces].forEach((f) => { if (f) f(); });
-    stopAnnee = stopEleves = stopCorbeille = stopProfs = stopAnnonces = null;
+    [stopAnnee, stopEleves, stopCorbeille, stopProfs, stopAnnonces, stopRetires].forEach((f) => { if (f) f(); });
+    stopAnnee = stopEleves = stopCorbeille = stopProfs = stopAnnonces = stopRetires = null;
+    arreterClotures(); arreterManquantes(); arreterEleve(); arreterLecteur(); suivreGrille(null);
   }
 
   function matieresAcademiques(classe) {
@@ -1586,7 +1627,7 @@
     if (!email || !password) { showStatus("status-login", "Saisissez l'adresse e-mail et le mot de passe.", false); return; }
     cacherStatus("status-login");
     occupe($("btn-login"), async () => {
-      try { await persistancePrete; await signInWithEmailAndPassword(auth, email, password); $("l-password").value = ""; }
+      try { await persistancePrete; vientDeSeConnecter = true; await signInWithEmailAndPassword(auth, email, password); $("l-password").value = ""; }
       catch (e) { showStatus("status-login", messageErreur(e), false); }
     });
   });
@@ -1623,6 +1664,7 @@
     } finally { btn.disabled = false; }
   });
 
+  $("btn-erreur-deconnexion").addEventListener("click", () => $("btn-deconnexion").click());
   $("btn-deconnexion").addEventListener("click", () => {
     if (!abandonnerSaisie()) return;
     arreterEcouteurs(); session = null;
@@ -1645,9 +1687,11 @@
     if (auth.currentUser !== user) return;   // déconnecté (ou autre compte) pendant l'attente
     if (erreurLecture) {
       arreterEcouteurs();
-      await signOut(auth);
-      showStatus("status-login", erreurLecture.code === "permission-denied" ? messageErreur(erreurLecture)
-        : "Connexion internet trop instable : votre profil n'a pas pu être chargé. Votre compte n'est pas en cause : vérifiez le réseau puis reconnectez-vous.", false);
+      // Réseau faible : le compte reste connecté, on réessaie dès que la connexion revient
+      $("profil-erreur-texte").textContent = erreurLecture.code === "permission-denied" ? messageErreur(erreurLecture)
+        : "Connexion internet trop instable pour ouvrir votre compte. Vous restez connecté : réessayez dès que le réseau revient.";
+      $("chargement-attente").hidden = true; $("profil-erreur").hidden = false;
+      window.addEventListener("online", () => location.reload(), { once: true });
       return;
     }
     if (!profil || !["admin", "eleve", "prof"].includes(profil.role)) {
@@ -1669,6 +1713,8 @@
       $("barre-role").textContent = "Administration";
       afficher("admin");
       demarrerAdmin();
+      preparerNotifications($("an-notif"));
+      if (location.hash === "#annonces") ouvrirAnnonces();
     } else if (profil.role === "prof") {
       $("barre-role").textContent = "Enseignant";
       afficher("admin");
@@ -1678,7 +1724,7 @@
       $("barre-role").textContent = "Portail des résultats";
       afficher("eleve");
       const vue = location.hash === "#annonces" ? "annonces" : (lirePage() || {}).evue;
-      afficherBulletinEleve(user.uid, profil.nom, profil.classe).then(() => { if ($("vue-eleve").dataset.evue === "evolution") afficherEvolution(); });
+      ecouterEleve(user.uid);
       if (vue && vue !== "bulletin") choisirVueEleve(vue);
       preparerLecteur($("annonces-eleve"), $("notif-eleve"));
     }
@@ -1713,9 +1759,35 @@
   remplirSelect($("e-classe"), ORDRE_CLASSES, "Choisir une classe");
   remplirSelect($("ar-classe"), ORDRE_CLASSES, null);
 
-  document.querySelectorAll(".nav-item").forEach((tab) => {
+  // ---- Menu de l'administration sur téléphone ----
+  const menuAdmin = $("menu-admin");
+  function basculerMenu(ouvrir) {
+    const avant = document.body.classList.contains("menu-ouvert");
+    document.body.classList.toggle("menu-ouvert", ouvrir);
+    $("btn-menu").setAttribute("aria-expanded", String(ouvrir));
+    if (ouvrir) menuAdmin.querySelector(".nav-item[aria-current]").focus({ preventScroll: true });
+    else if (avant) $("btn-menu").focus({ preventScroll: true });
+  }
+  $("btn-menu").addEventListener("click", () => basculerMenu(true));
+  ["btn-menu-fermer", "menu-voile"].forEach((id) => $(id).addEventListener("click", () => basculerMenu(false)));
+  matchMedia("(min-width: 960px)").addEventListener("change", () => basculerMenu(false));
+  menuAdmin.addEventListener("click", (e) => {
+    if (!document.body.classList.contains("menu-ouvert") || !e.target.closest(".nav-item")) return;
+    basculerMenu(false); window.scrollTo(0, 0);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (!document.body.classList.contains("menu-ouvert")) return;
+    if (e.key === "Escape") basculerMenu(false);
+    if (e.key !== "Tab") return;
+    const b = Array.from(menuAdmin.querySelectorAll("button")).filter((x) => x.offsetParent);   // le clavier reste dans le menu
+    if (e.shiftKey && document.activeElement === b[0]) { e.preventDefault(); b.at(-1).focus(); }
+    else if (!e.shiftKey && document.activeElement === b.at(-1)) { e.preventDefault(); b[0].focus(); }
+  });
+  document.querySelectorAll("[data-relais]").forEach((b) => b.addEventListener("click", () => $(b.dataset.relais).click()));
+
+  document.querySelectorAll(".nav-item[data-tab]").forEach((tab) => {
     tab.addEventListener("click", () => {
-      document.querySelectorAll(".nav-item").forEach((t) => t.removeAttribute("aria-current"));
+      document.querySelectorAll(".nav-item[data-tab]").forEach((t) => t.removeAttribute("aria-current"));
       tab.setAttribute("aria-current", "page");
       document.querySelectorAll(".panneau-admin").forEach((p) => p.classList.toggle("actif", p.id === "panel-" + tab.dataset.tab));
       tab.scrollIntoView({ block: "nearest", inline: "center" });
@@ -1799,9 +1871,11 @@
       restaurerChoixCloture();
       restaurerPageAdmin();
       if (resumeActif()) { if (!resumeCharge) chargerResume(); else rafraichirResume(); }
+      synchroniserAdmin();
     }, (err) => console.error("Liste des élèves :", err));
 
-    stopCorbeille = onSnapshot(collection(db, "corbeille"), afficherCorbeille, (err) => console.error("Corbeille :", err));
+    ecouterRetires();
+    stopCorbeille = onSnapshot(collection(db, "corbeille"), (snap) => { afficherCorbeille(snap); programmerEspace(); }, (err) => console.error("Corbeille :", err));
   }
 
   // ---- Inscription ----
@@ -1914,7 +1988,7 @@
     const el = (elevesParClasse[classe] || []).find((x) => x.uid === uid);
     if (!el || !confirm("Retirer " + el.nom + " ? Son historique de notes reste conservé, mais l'élève n'apparaîtra plus dans les listes actives. Vous pourrez le réintégrer pendant " + JOURS_REINTEGRATION + " jours depuis « Élèves retirés ».")) return;
     occupe(btn, async () => {
-      try { await updateDoc(doc(db, "utilisateurs", uid), { statut: "inactif", retire_le: serverTimestamp() }); noterRetrait(uid, el.nom, classe); }
+      try { await updateDoc(doc(db, "utilisateurs", uid), { statut: "inactif", retire_le: serverTimestamp() }); }
       catch (e) { alert(messageErreur(e)); }
     });
   }
@@ -1923,20 +1997,19 @@
   const JOURS_REINTEGRATION = 10, JOUR_MS = 24 * 60 * 60 * 1000;
   const dateRetrait = (el) => el.retire_le && el.retire_le.toDate ? el.retire_le.toDate() : null;
   const joursRestants = (el) => { const d = dateRetrait(el); return d ? Math.ceil((d.getTime() + JOURS_REINTEGRATION * JOUR_MS - Date.now()) / JOUR_MS) : 0; };
-  let retires = null;   // chargés à la première ouverture du bloc
-  $("retires-bloc").addEventListener("toggle", async () => {
-    if (!$("retires-bloc").open || retires) return;
-    $("retires-liste").innerHTML = "<div class='squelette'><span></span><span></span></div>";
-    try {
-      // Seuls les retraits des 10 derniers jours sont lus (une lecture par élève concerné)
-      const depuis = Timestamp.fromDate(new Date(Date.now() - JOURS_REINTEGRATION * JOUR_MS));
-      const snap = await getDocs(query(collection(db, "utilisateurs"), where("retire_le", ">=", depuis)));
+  let retires = null, stopRetires = null;
+  // Seuls les retraits des 10 derniers jours sont lus (une lecture par élève concerné), puis la liste suit la base en direct
+  function ecouterRetires() {
+    if (stopRetires) stopRetires();
+    const depuis = Timestamp.fromDate(new Date(Date.now() - JOURS_REINTEGRATION * JOUR_MS));
+    stopRetires = onSnapshot(query(collection(db, "utilisateurs"), where("retire_le", ">=", depuis)), (snap) => {
       retires = snap.docs.filter((d) => d.data().role === "eleve" && d.data().statut === "inactif")
-        .map((d) => ({ uid: d.id, nom: d.data().nom || "", classe: d.data().classe || "", retire_le: d.data().retire_le }))
+        // retrait en cours d'enregistrement : la date du serveur n'est pas encore connue
+        .map((d) => ({ uid: d.id, nom: d.data().nom || "", classe: d.data().classe || "", retire_le: d.data().retire_le || Timestamp.fromDate(new Date()) }))
         .sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
       afficherRetires();
-    } catch (e) { $("retires-liste").innerHTML = "<div class='alerte'>" + esc(messageErreur(e)) + "</div>"; }
-  });
+    }, (e) => { console.error("Élèves retirés :", e); $("retires-liste").innerHTML = "<div class='alerte'>" + esc(messageErreur(e)) + "</div>"; });
+  }
   $("retires-filtre").addEventListener("input", () => { if (retires) afficherRetires(); });
   function afficherRetires() {
     const zone = $("retires-liste");
@@ -1961,21 +2034,11 @@
       occupe(btn, async () => {
         try {
           await updateDoc(doc(db, "utilisateurs", el.uid), { statut: "actif", classe, retire_le: deleteField() });
-          retires = retires.filter((x) => x.uid !== el.uid);
-          afficherRetires();
           showStatus("status-retires", el.nom + " est réintégré(e) en " + classe + ".", true);
         } catch (e) { showStatus("status-retires", messageErreur(e), false); }
       });
     }));
   }
-  // Un élève retiré depuis le site rejoint la liste des retirés si elle est déjà chargée
-  function noterRetrait(uid, nom, classe) {
-    if (!retires || retires.some((x) => x.uid === uid)) return;
-    retires.push({ uid, nom, classe, retire_le: Timestamp.fromDate(new Date()) });
-    retires.sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
-    afficherRetires();
-  }
-
   // ---- Recherche d'un élève par son nom ----
   // Elle parcourt la liste des élèves actifs déjà chargée : aucune lecture de plus dans la base.
   const sansAccent = (t) => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -2030,7 +2093,7 @@
 
   // ================= Résumé de l'année (tableau de bord) =================
   // Taille moyenne mesurée de chaque type de document, index compris (avec les exemptions d'index en place), en Ko
-  const TAILLE_MOYENNE_KO = { utilisateurs: 1.2, bulletins: 2.7, statistiques_classe: 4, corbeille: 3 };
+  const TAILLE_MOYENNE_KO = { utilisateurs: 1.2, bulletins: 2.7, statistiques_classe: 4, corbeille: 3, annonces: 1, abonnements: 1 };
   const STOCKAGE_GRATUIT_KO = 1024 * 1024;   // 1 Go du plan gratuit
   let resumeCharge = false, jetonResume = 0;
   let etatClotures = {};   // classe → { s1, an } : classements publiés de l'année active (null si pas encore clôturé)
@@ -2038,8 +2101,33 @@
   const classesActives = () => trierClasses(Object.keys(elevesParClasse));
   const taille = (ko) => ko < 1024 ? fmt(ko, ko < 10 ? 1 : 0) + " Ko" : fmt(ko / 1024, 1) + " Mo";
 
-  // Lit l'état de clôture des classes qui ne sont pas encore connues (2 lectures par classe)
+  // Classements publiés de l'année active, suivis en direct : une clôture faite sur un autre poste, ou un
+  // changement fait directement dans la base, se voit partout sans recharger la page.
+  let stopClotures = null, classementsAnnee = null, cloturesPretes = null;
+  function arreterClotures() { if (stopClotures) stopClotures(); stopClotures = null; classementsAnnee = null; cloturesPretes = null; }
+  function ecouterClotures() {
+    if (stopClotures) return;
+    let pret; cloturesPretes = new Promise((f) => { pret = f; setTimeout(f, 10000); });
+    stopClotures = onSnapshot(query(collection(db, "statistiques_classe"), where("annee_scolaire", "==", ANNEE_SCOLAIRE)), (snap) => {
+      if (snap.empty && snap.metadata && snap.metadata.fromCache) return;   // hors connexion : pas encore la vraie réponse
+      const premier = !classementsAnnee;
+      classementsAnnee = {};
+      snap.forEach((d) => { if (Array.isArray(d.data().classement)) classementsAnnee[d.id] = d.data(); });
+      pret();
+      if (premier) return;
+      etatClotures = {};
+      if (resumeActif()) rafraichirResume();
+      synchroniserAdmin();
+    }, (e) => { console.error("Suivi des clôtures :", e); classementsAnnee = null; pret(); });
+  }
   async function completerEtatClotures(classes) {
+    ecouterClotures();
+    await cloturesPretes;
+    if (classementsAnnee) {
+      classes.forEach((c) => { etatClotures[c] = { s1: classementsAnnee[idStats(c, 1)] || null, an: classementsAnnee[idStatsAnnuel(c)] || null }; });
+      return;
+    }
+    // Secours si le suivi en direct est indisponible : lecture classe par classe
     const aLire = classes.filter((c) => !(c in etatClotures));
     const lus = await Promise.all(aLire.map((c) => Promise.all([
       lireStats(doc(db, "statistiques_classe", idStats(c, 1))),
@@ -2047,10 +2135,39 @@
     ])));
     aLire.forEach((c, i) => { etatClotures[c] = { s1: lus[i][0].exists() ? lus[i][0].data() : null, an: lus[i][1].exists() ? lus[i][1].data() : null }; });
   }
+
+  // Tout ce qui est affiché suit la base : appelé dès que les élèves ou les clôtures changent
+  let minuterieSync = null;
+  function synchroniserAdmin() {
+    clearTimeout(minuterieSync);
+    minuterieSync = setTimeout(async () => {
+      if (!session || session.profil.role !== "admin") return;
+      const ouvert = (id) => $("panel-" + id).classList.contains("actif"), libre = (id) => $(id).getAttribute("aria-busy") !== "true";
+      programmerEspace();
+      if (ouvert("cloture") && $("c-classe").value && libre("btn-cloturer")) afficherEtatCloture(true);
+      if (ouvert("passage") && libre("btn-confirmer-passage") && $("passage-etat").innerHTML) await rafraichirPassage();
+      if (stopAnnonces) { remplirSelect($("an-classe"), classesActives(), "Choisir une classe"); const actifs = new Set(uidsActifs(null)); ciblesEleves = ciblesEleves.filter((x) => actifs.has(x.uid)); majCibleAnnonce(); }
+      if (ouvert("notes") && eleveSelectionne && !grilleModifiee && $("grille-container").querySelector(".alerte")) chargerGrille();   // semestre ouvert entre-temps
+      afficherManquantes();
+    }, 300);
+  }
+  // Passage d'année : la liste est refaite, les choix déjà faits sont gardés
+  async function rafraichirPassage() {
+    const choix = {}, ouverts = new Set(Array.from(document.querySelectorAll("#table-succession details[open]"), (d) => d.dataset.details));
+    document.querySelectorAll("[data-succ-uid]").forEach((s) => { choix[s.dataset.succUid] = [s.closest(".liste-ligne").dataset.ligneClasse, s.value]; });
+    await verifierBoutonPassage();
+    document.querySelectorAll("[data-succ-uid]").forEach((s) => {
+      const c = choix[s.dataset.succUid], ligne = s.closest(".liste-ligne");
+      if (!c || c[0] !== ligne.dataset.ligneClasse || !c[1] || s.value === c[1]) return;
+      s.value = c[1]; ligne.classList.toggle("a-choisir", !s.value); majResumeClasse(c[0]);
+    });
+    document.querySelectorAll("#table-succession details").forEach((d) => { if (ouverts.has(d.dataset.details)) d.open = true; });
+  }
   async function chargerResume() {
     resumeCharge = true;
     const jeton = ++jetonResume;
     etatClotures = {};
+    arreterManquantes();
     $("resume-manquantes").innerHTML = "";
     afficherCartesResume();
     $("resume-clotures").innerHTML = "<div class='squelette'><span></span><span></span><span></span></div>";
@@ -2104,49 +2221,88 @@
   }
   // Espace utilisé : nombre exact de documents (requêtes de comptage, environ 1 lecture chacune)
   // multiplié par la taille moyenne mesurée de chaque type de document
+  // Le compteur se refait seul : après chaque changement vu en direct, au retour sur la page, et chaque minute
+  // tant que le Résumé est ouvert (un changement fait dans la console Firebase est donc compté aussi).
+  let minuterieEspace = null, espaceAffiche = false;
+  function programmerEspace() {
+    clearTimeout(minuterieEspace);
+    minuterieEspace = setTimeout(() => {
+      if (!session || session.profil.role !== "admin" || document.hidden) return;
+      if (resumeActif() && resumeCharge) afficherEspace(jetonResume);
+      if ($("panel-annonces").classList.contains("actif")) compterAbonnes();
+    }, 1200);
+  }
+  setInterval(programmerEspace, 60000);
+  document.addEventListener("visibilitychange", programmerEspace);
   async function afficherEspace(jeton) {
     const zone = $("resume-espace");
-    zone.innerHTML = "<div class='squelette'><span></span><span></span></div>";
-    $("resume-espace-total").textContent = "…";
+    if (!espaceAffiche) {
+      zone.innerHTML = "<div class='squelette'><span></span><span></span></div>";
+      $("resume-espace-total").textContent = "…";
+    }
     const types = [
       ["bulletins", "Bulletins", "notes, moyennes, résultats annuels"],
       ["statistiques_classe", "Classements des classes", "un par classe et par semestre"],
-      ["utilisateurs", "Comptes", "élèves et administrateurs"],
-      ["corbeille", "Corbeille", "archives en attente de suppression"]
+      ["utilisateurs", "Comptes", "élèves, enseignants et administrateurs"],
+      ["corbeille", "Corbeille", "archives en attente de suppression"],
+      ["annonces", "Annonces", "messages de l'école"],
+      ["abonnements", "Notifications", "téléphones abonnés"]
     ];
     try {
-      const nombres = await Promise.all(types.map(([col]) => getCountFromServer(collection(db, col)).then((r) => r.data().count)));
+      const nombres = await Promise.all(types.map(([col]) => getCountFromServer(collection(db, col)).then((r) => r.data().count)
+        .catch((e) => { if (col === "annonces" || col === "abonnements") return 0; throw e; })));   // règles v5 pas encore publiées
       if (jeton !== jetonResume) return;
       const ko = types.map(([col], i) => nombres[i] * TAILLE_MOYENNE_KO[col]);
       const total = ko.reduce((a, b) => a + b, 0);
       const pct = (total / STOCKAGE_GRATUIT_KO) * 100;
+      espaceAffiche = true;
       $("resume-espace-total").textContent = "≈ " + taille(total) + " / 1 Go";
       zone.innerHTML = "<div class='espace-barre' role='img' aria-label='" + fmt(pct, 1) + " % utilisés'><span style='width:" + Math.min(100, pct) + "%'></span></div>" +
-        "<p class='ar-aide' style='margin:0 0 4px'>Environ " + taille(total) + " sur 1 Go gratuit (" + (pct < 0.1 ? "moins de 0,1" : fmt(pct, 1)) + " %).</p>" +
+        "<p class='ar-aide' style='margin:0 0 4px'>Environ " + taille(total) + " sur 1 Go gratuit (" + (pct < 0.1 ? "moins de 0,1" : fmt(pct, 1)) + " %). <b>Il reste environ " + taille(Math.max(0, STOCKAGE_GRATUIT_KO - total)) + "</b>.</p>" +
         types.map(([, lib, detail], i) => "<div class='liste-ligne'><div class='quoi'><b>" + lib + "</b><small>" + detail + " · " +
           nombres[i].toLocaleString("fr-FR") + " document" + (nombres[i] > 1 ? "s" : "") + "</small></div><span class='espace-ko'>≈ " + taille(ko[i]) + "</span></div>").join("") +
-        "<p class='ar-aide' style='margin:8px 0 0'>Estimation : nombre réel de documents × taille moyenne mesurée (valeur exacte : console Google Cloud).</p>";
+        "<p class='ar-aide' style='margin:8px 0 0'>Estimation : nombre réel de documents × taille moyenne mesurée (valeur exacte : console Google Cloud). Mis à jour à " + new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) + ", puis chaque minute.</p>";
     } catch (e) {
       console.error("Espace utilisé :", e);
-      if (jeton === jetonResume) { zone.innerHTML = "<div class='alerte'>Estimation indisponible pour le moment : " + esc(messageErreur(e)) + "</div>"; $("resume-espace-total").textContent = "indisponible"; }
+      if (jeton === jetonResume && !espaceAffiche) { zone.innerHTML = "<div class='alerte'>Estimation indisponible pour le moment : " + esc(messageErreur(e)) + "</div>"; $("resume-espace-total").textContent = "indisponible"; }
     }
   }
   $("btn-actualiser-resume").addEventListener("click", (ev) => occupe(ev.currentTarget, chargerResume));
 
   // Notes manquantes du semestre en cours de chaque classe (1er semestre tant qu'il n'est pas clôturé, sinon 2nd)
+  // Après « Vérifier », la liste suit la base en direct : une note saisie ou un élève retiré la met à jour.
+  let suiviManquantes = null;   // semestre → { notes : élève → bulletin, stop }
+  function arreterManquantes() { if (suiviManquantes) Object.values(suiviManquantes).forEach((x) => x.stop()); suiviManquantes = null; }
+  function suivreSemestre(sem) {
+    return new Promise((ok, ko) => {
+      const x = suiviManquantes[sem] = { notes: null, stop: () => {} };
+      let minuterie = null;
+      x.stop = onSnapshot(query(collection(db, "bulletins"), where("annee_scolaire", "==", ANNEE_SCOLAIRE), where("semestre", "==", sem)), (snap) => {
+        if (snap.empty && snap.metadata && snap.metadata.fromCache) return;
+        const premier = !x.notes;
+        x.notes = {};
+        snap.forEach((d) => { x.notes[d.data().eleve_id] = d.data(); });
+        if (premier) { ok(); return; }
+        clearTimeout(minuterie); minuterie = setTimeout(afficherManquantes, 400);
+      }, (e) => { if (suiviManquantes) delete suiviManquantes[sem]; ko(e); });
+    });
+  }
   $("btn-notes-manquantes").addEventListener("click", (ev) => occupe(ev.currentTarget, async () => {
-    const zone = $("resume-manquantes");
-    zone.innerHTML = "<div class='squelette'><span></span><span></span><span></span></div>";
+    arreterManquantes(); suiviManquantes = {};
+    $("resume-manquantes").innerHTML = "<div class='squelette'><span></span><span></span><span></span></div>";
+    await afficherManquantes();
+  }));
+  async function afficherManquantes() {
+    const suivi = suiviManquantes;
+    if (!suivi) return;   // pas encore demandé
+    const zone = $("resume-manquantes"), ouverts = new Set(Array.from(zone.querySelectorAll("details[open]"), (d) => d.dataset.classe));
     try {
       const classes = classesActives();
       await completerEtatClotures(classes);
       const semDe = (c) => !etatClotures[c].s1 ? 1 : !etatClotures[c].an ? 2 : 0;
-      const parSemestre = {};
-      for (const sem of new Set(classes.map(semDe).filter(Boolean))) {
-        const snap = await getDocs(query(collection(db, "bulletins"), where("annee_scolaire", "==", ANNEE_SCOLAIRE), where("semestre", "==", sem)));
-        parSemestre[sem] = {};
-        snap.forEach((d) => { parSemestre[sem][d.data().eleve_id] = d.data(); });
-      }
+      for (const sem of new Set(classes.map(semDe).filter(Boolean))) if (suiviManquantes === suivi && !(suivi[sem] && suivi[sem].notes)) await suivreSemestre(sem);
+      if (suiviManquantes !== suivi) return;
+      const parSemestre = Object.fromEntries(Object.entries(suivi).map(([k, x]) => [k, x.notes || {}]));
       const completes = [], terminees = [];
       let html = "";
       classes.forEach((c) => {
@@ -2164,7 +2320,7 @@
         const libSem = sem === 1 ? "1er semestre" : "2nd semestre";
         if (!sansNote.length && !incomplets.length) { completes.push(c + " (" + libSem + ")"); return; }
         const ligne = (el, detail) => "<div class='liste-ligne'><div class='quoi'><button class='lien-eleve' type='button' data-saisir='" + esc(el.uid) + "' data-classe='" + esc(c) + "' data-vers-sem='" + sem + "'>" + esc(el.nom) + "</button><small>" + esc(detail) + "</small></div></div>";
-        html += "<details class='manq-classe'><summary><b>" + esc(c) + "</b><span class='puce-succ'>" + (sem === 1 ? "1er sem." : "2nd sem.") + "</span>" +
+        html += "<details class='manq-classe' data-classe='" + esc(c) + "'" + (ouverts.has(c) ? " open" : "") + "><summary><b>" + esc(c) + "</b><span class='puce-succ'>" + (sem === 1 ? "1er sem." : "2nd sem.") + "</span>" +
           (sansNote.length ? "<span class='puce-succ manque' title='Élèves sans aucune note'>" + sansNote.length + " sans note</span>" : "") +
           (incomplets.length ? "<span class='puce-succ depart' title='Élèves avec au moins une matière sans note'>" + incomplets.length + " incomplet" + (incomplets.length > 1 ? "s" : "") + "</span>" : "") + "</summary>" +
           sansNote.map((el) => ligne(el, "Aucune note")).join("") +
@@ -2175,7 +2331,7 @@
       zone.innerHTML = html || "<div class='vide'>📭 Aucun élève actif pour l'instant.</div>";
       zone.querySelectorAll("[data-saisir]").forEach((b) => b.addEventListener("click", () => ouvrirSaisie(b.dataset.classe, b.dataset.saisir, parseInt(b.dataset.versSem))));
     } catch (e) { zone.innerHTML = "<div class='alerte'>" + esc(messageErreur(e)) + "</div>"; }
-  }));
+  }
 
   // ---- Saisie des notes ----
   // Notes tapées mais pas encore enregistrées : on prévient avant de les perdre
@@ -2314,6 +2470,31 @@
     if (data.maj_par && data.maj_le && data.maj_le.toDate) html += "<p class='ar-aide'>Dernière saisie : " + esc(data.maj_par) + ", le " + data.maj_le.toDate().toLocaleDateString("fr-FR") + ".</p>";
     container.innerHTML = html;
     $("btn-save-grille").disabled = cloture;
+    suivreGrille({ id: idBulletin(eleveSelectionne, semestreActif), classeGrille, cloture });
+  }
+  // Grille ouverte : si un collègue enregistre des notes de cet élève, ou si le semestre est clôturé, elle se met à jour.
+  // Des notes déjà tapées ici ne sont jamais effacées : on prévient seulement.
+  let stopGrille = null;
+  function suivreGrille(g) {
+    if (stopGrille) stopGrille();
+    stopGrille = null;
+    if (!g) return;
+    let minuterie = null;
+    stopGrille = onSnapshot(doc(db, "bulletins", g.id), (snap) => {
+      if (!snap.exists() && snap.metadata && snap.metadata.fromCache) return;
+      clearTimeout(minuterie);
+      minuterie = setTimeout(() => {   // laisse finir notre propre enregistrement
+        const d = snap.exists() ? snap.data() : {}, notes = d.notes || {};
+        if (!eleveSelectionne || idBulletin(eleveSelectionne, semestreActif) !== g.id || $("btn-save-grille").getAttribute("aria-busy") === "true") return;
+        const change = (id, v) => { const c = $(id); return !!c && String(present(v) ? v : "") !== c.dataset.orig; };
+        const autre = (d.cloture === true) !== g.cloture || change("g_conduite", (notes["Conduite"] || {}).valeur) ||
+          matieresAcademiques(g.classeGrille).some((m, mi) => EVALS.some((ev) => change("g_" + mi + "_" + ev, (notes[m] || {})[ev])));
+        if (!autre) return;
+        if (!grilleModifiee) chargerGrille();
+        else showStatus("status-note", d.cloture === true ? "Ce semestre vient d'être clôturé : vos notes non enregistrées ne pourront plus l'être."
+          : "Des notes de cet élève viennent d'être modifiées par " + (d.maj_par || "un autre poste") + ". Enregistrez les vôtres : seules vos cases modifiées seront envoyées.", false);
+      }, 700);
+    }, (e) => console.warn("Suivi des notes :", e));
   }
 
   function lireCase(input) {
@@ -2391,13 +2572,13 @@
     if (!nouveaux.length) return "";
     return "<p class='info' style='margin:0 0 14px'>ℹ️ Non classés ici au 1er semestre (arrivés après cette clôture, ou venus d'une autre classe) : <b>" + nouveaux.map((el) => esc(el.nom)).join(", ") + "</b>.</p>";
   }
-  async function afficherEtatCloture() {
+  async function afficherEtatCloture(discret) {
     const classe = $("c-classe").value;
     const zone = $("recap-cloture"), btn = $("btn-cloturer");
     const jeton = ++jetonCloture;
     const etatBouton = (cloture) => { btn.disabled = cloture; btn.textContent = cloture ? "✅ Déjà clôturé" : "Calculer et clôturer"; };
     if (!classe) { zone.innerHTML = ""; etatBouton(false); return; }
-    zone.innerHTML = "<div class='squelette'><span></span><span></span><span></span></div>";
+    if (discret !== true) zone.innerHTML = "<div class='squelette'><span></span><span></span><span></span></div>";
     try {
       if (semestreCloture === 1) {
         const s1 = await lireStats(doc(db, "statistiques_classe", idStats(classe, 1)));
@@ -2751,7 +2932,6 @@
       await parPaquets(taches, 20, (n, total) => showStatus("status-passage", "Passage en cours : " + n + " / " + total + " élèves…", true));
       await setDoc(doc(db, "config", "annee_active"), { valeur: nouvelleAnnee, annees_archivees: arrayUnion(ANNEE_SCOLAIRE) }, { merge: true });
       showStatus("status-passage", "Passage effectué. Nouvelle année scolaire active : " + nouvelleAnnee + ". " + departs + " départ(s) retiré(s) des listes.", true);
-      retires = null; $("retires-bloc").open = false; $("retires-compte").textContent = "afficher";   // les départs y figureront
       $("table-succession").innerHTML = "";
       $("passage-etat").innerHTML = "";
       $("passage-contenu").hidden = true;
@@ -3364,6 +3544,14 @@
     info.innerHTML = classes.length ? "👩‍🏫 Vos classes : <b>" + esc(texteAffectations(aff)) + "</b>. Vous ne pouvez saisir que ces notes."
       : "Aucune classe ne vous est encore confiée : adressez-vous à l'administration.";
     preparerLecteur($("infos-zone"), $("infos-notif"));
+    // L'administration change ses matières, ses classes, ou désactive le compte : l'écran suit tout de suite
+    const empreinte = (x) => JSON.stringify([x.nom, x.statut || "actif", trierClasses(Object.keys(affectationsDe(x))).map((c) => [c, affectationsDe(x)[c].slice().sort()])]);
+    const stopProfil = onSnapshot(doc(db, "utilisateurs", session.uid), (snap) => {
+      if (!snap.exists() || !session || empreinte(snap.data()) === empreinte(session.profil)) return;
+      if (grilleModifiee && snap.data().statut !== "inactif") { showStatus("status-note", "Vos matières ou vos classes ont été modifiées par l'administration : enregistrez vos notes, puis rechargez la page.", false); return; }
+      grilleModifiee = false; location.reload();
+    }, (e) => console.warn("Suivi du compte :", e));
+    stopEleves = stopProfil;
     if (!classes.length) return;
     elevesParClasse = {};
     const recues = new Set(), stops = classes.map((c) => onSnapshot(
@@ -3376,7 +3564,7 @@
         majElevesNotes();
         restaurerPageAdmin();
       }, (err) => { console.error("Élèves de " + c + " :", err); showStatus("status-note", messageErreur(err), false); }));
-    stopEleves = () => stops.forEach((s) => s());
+    stopEleves = () => { stopProfil(); stops.forEach((s) => s()); };
   }
 
   // ---- Gestion des enseignants (administration) ----
@@ -3456,7 +3644,7 @@
         const nom = profEdite.nom;
         await updateDoc(doc(db, "utilisateurs", profEdite.uid), { affectations: aff });
         editerProf(null);
-        showStatus("status-prof", "Matières et classes de " + nom + " enregistrées. Elles s'appliquent tout de suite ; son écran se met à jour à sa prochaine connexion.", true);
+        showStatus("status-prof", "Matières et classes de " + nom + " enregistrées. Elles s'appliquent tout de suite.", true);
         return;
       }
       const nom = $("p-nom").value.trim().replace(/\s+/g, " "), email = $("p-email").value.trim().toLowerCase(), password = $("p-password").value;
@@ -3501,11 +3689,14 @@
   }
 
   let ciblesEleves = [], stopAnnonces = null;
+  function compterAbonnes() {
+    getCountFromServer(collection(db, "abonnements")).then((r) => { const n = r.data().count; $("an-abonnes").textContent = n + " appareil" + (n > 1 ? "s abonnés" : " abonné") + " aux notifications"; }).catch(() => {});
+  }
   function demarrerAnnoncesAdmin() {
     remplirSelect($("an-classe"), classesActives(), "Choisir une classe");
     majCibleAnnonce();
+    compterAbonnes();
     if (stopAnnonces) return;
-    getCountFromServer(collection(db, "abonnements")).then((r) => { const n = r.data().count; $("an-abonnes").textContent = n + " appareil" + (n > 1 ? "s abonnés" : " abonné") + " aux notifications"; }).catch(() => {});
     stopAnnonces = onSnapshot(query(collection(db, "annonces"), where("annee_scolaire", "==", ANNEE_SCOLAIRE)), (snap) => {
       const l = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort(parDate);
       $("an-liste").innerHTML = l.length ? l.map((a) => carteAnnonce(a, "<button class='btn danger petit' type='button' data-an-suppr='" + esc(a.id) + "'>Supprimer</button>")).join("") : "<div class='vide'>📭 Aucune annonce cette année.</div>";
@@ -3560,34 +3751,41 @@
   }));
 
   // ---- Lecture des annonces (élève, parent, enseignant) ----
-  async function preparerLecteur(zone, zoneNotif) {
+  let stopsLecteur = [];
+  function arreterLecteur() { stopsLecteur.forEach((f) => f()); stopsLecteur = []; }
+  function preparerLecteur(zone, zoneNotif) {
+    arreterLecteur();
     preparerNotifications(zoneNotif);
     const p = session.profil, uid = session.uid, cleLu = "cmc_lu_" + uid;
-    const de = (...w) => getDocs(query(collection(db, "annonces"), where("annee_scolaire", "==", ANNEE_SCOLAIRE), ...w));
     const demandes = [];
     if (p.statut !== "inactif") {
-      demandes.push(de(where("cible", "==", "tous")));
-      if (p.role === "eleve" && p.classe) demandes.push(de(where("cible", "==", "classe"), where("classe", "==", p.classe)));
+      demandes.push([where("cible", "==", "tous")]);
+      if (p.role === "eleve" && p.classe) demandes.push([where("cible", "==", "classe"), where("classe", "==", p.classe)]);
     }
-    if (p.role === "eleve") demandes.push(de(where("cible", "==", "eleve"), where("eleves_uids", "array-contains", uid)));
-    const lus = await Promise.allSettled(demandes);
-    if (!session || session.uid !== uid) return;
-    lus.filter((r) => r.status === "rejected").forEach((r) => console.warn("Annonces :", r.reason));
-    const liste = lus.flatMap((r) => r.status === "fulfilled" ? r.value.docs.map((d) => ({ id: d.id, ...d.data() })) : []).sort(parDate);
-    let vu = 0; try { vu = Number(localStorage.getItem(cleLu)) || 0; } catch (e) {}
-    const neuf = (a) => (dateDe(a.cree_le) || new Date()).getTime() > vu, n = liste.filter(neuf).length;
-    zone.innerHTML = liste.length ? liste.map((a) => carteAnnonce(p.role === "eleve" ? { ...a, eleves_noms: null } : a, "", neuf(a))).join("")
-      : lus.length && lus.every((r) => r.status === "rejected") ? "<div class='alerte'>Les annonces n'ont pas pu être chargées. Vérifiez votre connexion, puis rechargez la page.</div>" : "<div class='vide'>📭 Aucune annonce pour l'instant.</div>";
-    document.querySelectorAll("[data-non-lues]").forEach((b) => { b.textContent = n; b.hidden = !n; });
+    if (p.role === "eleve") demandes.push([where("cible", "==", "eleve"), where("eleves_uids", "array-contains", uid)]);
+    const recu = demandes.map(() => null);   // null : en attente ; false : refusé ; sinon liste d'annonces
+    const afficherListe = () => {
+      if (!session || session.uid !== uid || recu.includes(null)) return;
+      const liste = recu.flatMap((x) => x || []).sort(parDate);
+      let vu = 0; try { vu = Number(localStorage.getItem(cleLu)) || 0; } catch (e) {}
+      const neuf = (a) => (dateDe(a.cree_le) || new Date()).getTime() > vu, n = liste.filter(neuf).length;
+      zone.innerHTML = liste.length ? liste.map((a) => carteAnnonce(p.role === "eleve" ? { ...a, eleves_noms: null } : a, "", neuf(a))).join("")
+        : recu.length && recu.every((x) => x === false) ? "<div class='alerte'>Les annonces n'ont pas pu être chargées. Vérifiez votre connexion, puis rechargez la page.</div>" : "<div class='vide'>📭 Aucune annonce pour l'instant.</div>";
+      document.querySelectorAll("[data-non-lues]").forEach((b) => { b.textContent = n; b.hidden = !n; });
+      if (estProf() ? $("panel-infos").classList.contains("actif") : $("vue-eleve").dataset.evue === "annonces") marquerLues();
+    };
     marquerLues = () => { try { localStorage.setItem(cleLu, String(Date.now())); } catch (e) {} document.querySelectorAll("[data-non-lues]").forEach((b) => { b.hidden = true; }); };
-    if (estProf() ? $("panel-infos").classList.contains("actif") : $("vue-eleve").dataset.evue === "annonces") marquerLues();
+    stopsLecteur = demandes.map((w, i) => onSnapshot(query(collection(db, "annonces"), where("annee_scolaire", "==", ANNEE_SCOLAIRE), ...w),
+      (snap) => { recu[i] = snap.docs.map((d) => ({ id: d.id, ...d.data() })); afficherListe(); },
+      (e) => { console.warn("Annonces :", e); recu[i] = false; afficherListe(); }));
+    afficherListe();
   }
   let marquerLues = () => {};
-  const ouvrirAnnonces = () => { if (!session) return; if (estProf()) document.querySelector(".nav-item[data-tab='infos']").click(); else if (session.profil.role === "eleve") choisirVueEleve("annonces"); };
+  const ouvrirAnnonces = () => { if (!session) return; if (session.profil.role === "admin") document.querySelector(".nav-item[data-tab='annonces']").click(); else if (estProf()) document.querySelector(".nav-item[data-tab='infos']").click(); else if (session.profil.role === "eleve") choisirVueEleve("annonces"); };
   // Clic sur une notification alors que le portail est déjà ouvert
   if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", (e) => {
-    if (!e.data || e.data.type !== "ouvrir-annonces" || !session || session.profil.role === "admin") return;
-    preparerLecteur(...(estProf() ? [$("infos-zone"), $("infos-notif")] : [$("annonces-eleve"), $("notif-eleve")]));
+    if (!e.data || e.data.type !== "ouvrir-annonces" || !session) return;
+    if (session.profil.role !== "admin") preparerLecteur(...(estProf() ? [$("infos-zone"), $("infos-notif")] : [$("annonces-eleve"), $("notif-eleve")]));
     ouvrirAnnonces();
   });
 
@@ -3601,22 +3799,44 @@
     const j = sub.toJSON(), ref = doc(db, "abonnements", await idAbonnement(sub.endpoint));
     if (!(await getDoc(ref)).exists()) await setDoc(ref, { uid: session.uid, role: session.profil.role, endpoint: sub.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, cree_le: serverTimestamp() });
   }
+  // La demande s'ouvre dans une fenêtre après la connexion (le navigateur exige un clic avant sa propre question).
+  // « Plus tard » : elle revient 5 jours après, ou à la prochaine connexion ; un rappel discret reste dans la page.
+  let vientDeSeConnecter = false, notifProposee = false;
+  const dlgNotif = $("dlg-notif");
   async function preparerNotifications(zone) {
     zone.innerHTML = "";
     if (session.profil.statut === "inactif") return;
-    const uid = session.uid, clePlusTard = "cmc_notif_plus_tard";
+    const uid = session.uid, clePlusTard = "cmc_notif_plus_tard_" + uid, admin = session.profil.role === "admin";
     const iphone = /iphone|ipad|ipod/i.test(navigator.userAgent), installee = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-    const bloc = (titre, texte, boutons) => {
-      zone.innerHTML = "<div class='notif-bloc'><span class='notif-ico' aria-hidden='true'>🔔</span><div><b>" + titre + "</b><p>" + texte + "</p><div class='notif-actions'>" + (boutons || "") + "</div><div class='statut' id='status-notif' role='status'></div></div></div>";
-    };
     let attente = 0; try { attente = Number(localStorage.getItem(clePlusTard)) || 0; } catch (e) {}
+    const plusTard = () => { try { localStorage.setItem(clePlusTard, String(Date.now() + 5 * 86400000)); } catch (e) {} };
+    const ouvrir = (titre, texte, activable) => {
+      $("dlg-notif-titre").textContent = titre; $("dlg-notif-texte").innerHTML = texte;
+      $("btn-notif-oui").hidden = !activable; $("btn-notif-non").textContent = activable ? "Plus tard" : "J'ai compris";
+      cacherStatus("status-notif");
+      $("btn-notif-non").onclick = () => dlgNotif.close();
+      dlgNotif.onclose = plusTard;
+      if (!dlgNotif.open) dlgNotif.showModal();
+    };
+    // Rappel discret dans la page, et fenêtre si c'est le moment
+    const inviter = (titre, texte, activable) => {
+      zone.innerHTML = "<p class='notif-ok'>🔕 Notifications désactivées sur cet appareil. <button type='button' class='lien' id='btn-notif-ouvrir'>" + (activable ? "Activer" : "Comment faire ?") + "</button></p>";
+      $("btn-notif-ouvrir").addEventListener("click", () => ouvrir(titre, texte, activable));
+      if (!notifProposee && (vientDeSeConnecter || Date.now() > attente)) ouvrir(titre, texte, activable);
+      notifProposee = true;
+    };
     if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
       // Sur iPhone, les notifications n'existent que pour l'application installée (iOS 16.4 ou plus)
-      if (iphone && !installee && Date.now() > attente) bloc("Recevez les messages de l'école sur votre iPhone", "Installez d'abord l'application : dans Safari, <b>Partager</b> → <b>« Sur l'écran d'accueil »</b>. Ouvrez-la ensuite pour activer les notifications.");
+      if (iphone && !installee) inviter("Recevez les messages de l'école sur votre iPhone", "Installez d'abord l'application : dans Safari, <b>Partager</b> → <b>« Sur l'écran d'accueil »</b>. Ouvrez-la ensuite pour activer les notifications.");
+      else if (!/android|iphone|ipad/i.test(navigator.userAgent)) return;   // vieil ordinateur : rien à proposer
+      else inviter("Ce navigateur ne reçoit pas les notifications", iphone ? "Il faut un iPhone à jour (iOS 16.4 ou plus)." : "Ouvrez le portail dans <b>Chrome</b> (et non depuis WhatsApp ou Facebook), puis connectez-vous.");
       return;
     }
     let cle = null, reg = null, sub = null;
-    try { cle = (await (await fetch("api/notifier")).json()).cle; } catch (e) { return; }
+    for (let essai = 0; essai < 3 && cle === null; essai++) {   // réseau faible : on insiste un peu
+      if (essai) await new Promise((f) => setTimeout(f, 3000));
+      try { cle = (await (await fetch("api/notifier")).json()).cle || ""; } catch (e) { /* nouvel essai */ }
+    }
     if (!cle) return;   // pas encore configuré côté serveur : ne rien promettre
     try { reg = await navigator.serviceWorker.ready; sub = await reg.pushManager.getSubscription(); } catch (e) { return; }
     if (!session || session.uid !== uid) return;
@@ -3625,30 +3845,29 @@
       $("btn-notif-couper").addEventListener("click", (ev) => occupe(ev.currentTarget, async () => {
         try { const s = await reg.pushManager.getSubscription(); if (s) { await deleteDoc(doc(db, "abonnements", await idAbonnement(s.endpoint))); } } catch (e) { console.error(e); return; }
         try { localStorage.setItem("cmc_notif_non_" + uid, "1"); } catch (e) {}
-        proposer();
+        notifProposee = true; proposer();
       }));
     };
     const activer = async () => {
       const permission = await Notification.requestPermission();
-      if (permission !== "granted") { refuse(); return; }
+      if (permission !== "granted") { if (dlgNotif.open) dlgNotif.close(); if (permission === "denied") refuse(); return; }
       let s = await reg.pushManager.getSubscription();
       const memeCle = s && s.options && s.options.applicationServerKey && btoa(String.fromCharCode(...new Uint8Array(s.options.applicationServerKey))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "") === cle;
       if (s && !memeCle) { await s.unsubscribe(); s = null; }
       s = s || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: octets(cle) });
       await enregistrerAbonnement(s);
       try { localStorage.removeItem("cmc_notif_non_" + uid); } catch (e) {}
+      dlgNotif.onclose = null; if (dlgNotif.open) dlgNotif.close();
       actives();
     };
-    const refuse = () => bloc("Les notifications sont bloquées", "Pour recevoir les messages de l'école : ouvrez les réglages du navigateur (ou de l'application) pour ce site, puis autorisez les <b>notifications</b>.");
+    const refuse = () => inviter("Les notifications sont bloquées", "Pour recevoir les messages de l'école : ouvrez les réglages du navigateur (ou de l'application) pour ce site, puis autorisez les <b>notifications</b>.");
     const proposer = () => {
-      bloc("Ne manquez aucune nouvelle de l'école", "Résultats, fêtes, réunions : recevez-les gratuitement sur ce téléphone, comme un message WhatsApp, même application fermée. <small>Sur votre téléphone personnel uniquement.</small>",
-        "<button class='btn' type='button' id='btn-notif-oui'>Activer</button><button class='btn contour' type='button' id='btn-notif-non'>Plus tard</button>");
-      $("btn-notif-oui").addEventListener("click", (ev) => occupe(ev.currentTarget, () => activer().catch((e) => { console.error(e); showStatus("status-notif", "L'activation a échoué. Vérifiez votre connexion, puis réessayez.", false); })));
-      $("btn-notif-non").addEventListener("click", () => { try { localStorage.setItem(clePlusTard, String(Date.now() + 5 * 86400000)); } catch (e) {} zone.innerHTML = ""; });
+      $("btn-notif-oui").onclick = (ev) => occupe(ev.currentTarget, () => activer().catch((e) => { console.error(e); showStatus("status-notif", e && e.code ? messageErreur(e) : "L'activation a échoué. Vérifiez votre connexion, puis réessayez.", false); }));
+      inviter("Activer les notifications ?", (admin ? "Recevez sur cet appareil les annonces envoyées à toute l'école : vous verrez ainsi qu'elles sont bien parties."
+        : "Résultats, fêtes, réunions : recevez-les gratuitement sur cet appareil, comme un message WhatsApp, même application fermée.") + " <small>Sur votre appareil personnel uniquement.</small>", true);
     };
     let coupe = false; try { coupe = localStorage.getItem("cmc_notif_non_" + uid) === "1"; } catch (e) {}
     if (Notification.permission === "granted" && sub && !coupe) { try { await activer(); } catch (e) { console.warn("Abonnement :", e); } return; }
-    if (Date.now() < attente) return;
     if (Notification.permission === "denied") refuse(); else proposer();
   }
 
@@ -3727,14 +3946,67 @@
     return sem === 1 ? (c1 || c2 || classeEnCours) : (c2 || classeEnCours || c1);
   }
   let jetonRendu = 0, pageEleveRestauree = false;
-  async function afficherBulletinEleve(uid, nom, classeActuelle) {
+  // Bulletins, profil et classement de l'élève suivis en direct : une note saisie, une clôture ou un changement
+  // de classe s'affiche sans recharger la page (l'année et le semestre affichés sont gardés).
+  let stopsEleve = [], stopClassement = null, majDiscrete = false;
+  function arreterEleve() { stopsEleve.forEach((f) => f()); if (stopClassement) stopClassement(); stopsEleve = []; stopClassement = null; }
+  function ecouterEleve(uid) {
+    arreterEleve();
+    let profil = null, bulletins = null, premier = true, minuterie = null, cleSuivie = "";
+    const base = session.profil;
+    $("eleve-titre").textContent = base.nom || "";
+    const montrer = async (secours) => {
+      if (!session || session.uid !== uid) return;
+      if (!premier) { pageEleveRestauree = false; majDiscrete = true; }
+      premier = false;
+      const p = profil && profil.exists() ? profil.data() : base;
+      try { await afficherBulletinEleve(uid, p.nom, p.classe, secours ? null : [profil, bulletins]); } finally { majDiscrete = false; }
+      if ($("vue-eleve").dataset.evue === "evolution") afficherEvolution();
+      if (!secours) suivreClassement(p);
+    };
+    const programmer = () => { if (!profil || !bulletins) return; clearTimeout(minuterie); minuterie = setTimeout(montrer, premier ? 0 : 500); };
+    // Le classement de la classe est publié en dernier : c'est lui qui annonce la fin d'une clôture
+    const suivreClassement = (p) => {
+      const cle = p.statut === "inactif" || !p.classe ? "" : p.classe + "|" + ANNEE_SCOLAIRE;
+      if (cle === cleSuivie) return;
+      cleSuivie = cle;
+      const suivre = (id, suite) => {
+        if (stopClassement) stopClassement();
+        let vu = false;
+        stopClassement = onSnapshot(doc(db, "statistiques_classe", id), (snap) => {
+          if (vu) programmer();
+          vu = true;
+          if (snap.exists() && suite) suite();   // 1er semestre publié : on attend maintenant le résultat annuel
+        }, (e) => console.warn("Suivi du classement :", e));
+      };
+      if (stopClassement) stopClassement();
+      stopClassement = null;
+      if (cle) suivre(idStatsPour(p.classe, 1, ANNEE_SCOLAIRE), () => suivre(idStatsAnnuelPour(p.classe, ANNEE_SCOLAIRE)));
+    };
+    const echec = (e) => { console.error(e); if (premier) montrer(true); };
+    const attendre = (snap, vide) => vide && snap.metadata && snap.metadata.fromCache;   // hors connexion : pas encore la vraie réponse
+    stopsEleve = [
+      onSnapshot(doc(db, "utilisateurs", uid), (snap) => {
+        if (attendre(snap, !snap.exists())) return;
+        const avant = profil; profil = snap;
+        if (avant && snap.exists() && session && (session.profil.classe !== snap.data().classe || session.profil.statut !== snap.data().statut)) {
+          session.profil = snap.data(); preparerLecteur($("annonces-eleve"), $("notif-eleve"));   // nouvelle classe : ses annonces
+        }
+        programmer();
+      }, echec),
+      onSnapshot(query(collection(db, "bulletins"), where("eleve_id", "==", uid)), (snap) => { if (attendre(snap, snap.empty)) return; bulletins = snap; programmer(); }, echec)
+    ];
+    setTimeout(() => { if (premier) montrer(true); }, 9000);   // réseau très lent : ancienne lecture directe
+  }
+
+  async function afficherBulletinEleve(uid, nom, classeActuelle, donnees) {
     $("eleve-titre").textContent = nom || "";
-    $("eleve-sous-titre").textContent = "";
+    if (!majDiscrete) $("eleve-sous-titre").textContent = "";
     // Ses bulletins de toutes les années, en une seule requête : ils donnent la liste de ses années
     // (une année supprimée des archives disparaît d'elle-même) et servent ensuite à l'affichage.
     let profil = null, parAnnee = null;
     try {
-      const [p, q] = await Promise.all([getDoc(doc(db, "utilisateurs", uid)), getDocs(query(collection(db, "bulletins"), where("eleve_id", "==", uid)))]);
+      const [p, q] = donnees || await Promise.all([getDoc(doc(db, "utilisateurs", uid)), getDocs(query(collection(db, "bulletins"), where("eleve_id", "==", uid)))]);
       profil = p.exists() ? p.data() : null;
       parAnnee = {};
       q.forEach((d) => { if (d.data().expire_le) return;   // archive à la corbeille : plus visible
@@ -3782,8 +4054,8 @@
       autoriserImpression(false);
       const feuille = $("feuille");
       const zoneCl = $("classement-eleve");
-      feuille.innerHTML = "<div class='squelette' aria-label='Chargement'><span></span><span></span><span></span><span></span></div>";
-      zoneCl.innerHTML = "<div class='squelette' style='padding:0'><span></span><span></span></div>";
+      if (!majDiscrete) feuille.innerHTML = "<div class='squelette' aria-label='Chargement'><span></span><span></span><span></span><span></span></div>";
+      if (!majDiscrete) zoneCl.innerHTML = "<div class='squelette' style='padding:0'><span></span><span></span></div>";
       try {
         let d1, d2, dAn;
         if (parAnnee) { const c = parAnnee[anneeAffichee] || {}; d1 = c.S1 || null; d2 = c.S2 || null; dAn = c.ANNUEL || null; }
