@@ -1,54 +1,127 @@
 rules_version = '2';
+// Règles v5 : enseignants (matières ET classes), annonces, notifications, notes intouchables après clôture
 service cloud.firestore {
   match /databases/{database}/documents {
 
     function connecte() { return request.auth != null; }
     function profil() { return get(/databases/$(database)/documents/utilisateurs/$(request.auth.uid)).data; }
+    function actif() { return profil().get('statut', 'actif') != 'inactif'; }
     function estAdmin() { return connecte() && profil().role == 'admin'; }
+    function estProf() { return connecte() && profil().role == 'prof' && actif(); }
+    // Matières confiées à l'enseignant connecté dans une classe (liste vide : classe non confiée)
+    function matieresDe(classe) { return profil().get('affectations', {}).get(classe, []); }
+    function enseigneEn(classe) { return estProf() && matieresDe(classe).size() > 0; }
+    function fiche(uid) { return get(/databases/$(database)/documents/utilisateurs/$(uid)).data; }
+    function anneeActive() { return get(/databases/$(database)/documents/config/annee_active).data.get('valeur', '2026-2027'); }
     // Identifiant du bulletin du 1er semestre de l'élève connecté pour une année donnée
     function monBulletinS1(annee) { return request.auth.uid + '_' + annee + '_S1'; }
 
-    // Profils : chacun lit le sien, l'admin lit tout
+    // Profils : chacun lit le sien, l'admin lit tout, un enseignant lit les élèves de ses classes.
     // Le rôle d'un compte ne peut pas être changé, et un compte n'est jamais supprimé
     // (les anciens élèves gardent l'accès à leurs bulletins)
     match /utilisateurs/{uid} {
-      allow read: if connecte() && (request.auth.uid == uid || estAdmin());
-      allow create: if estAdmin() && request.resource.data.role in ['eleve', 'admin'];
+      allow read: if connecte() && (request.auth.uid == uid || estAdmin()
+                  || (resource.data.role == 'eleve' && enseigneEn(resource.data.classe)));
+      allow create: if estAdmin() && request.resource.data.role in ['eleve', 'admin', 'prof'];
       // Un élève retiré ne peut être réintégré (statut « inactif » → « actif ») que dans les 10 jours qui suivent son retrait
       allow update: if estAdmin() && request.resource.data.role == resource.data.role
-                    && (!(resource.data.get('statut', 'actif') == 'inactif' && request.resource.data.get('statut', 'actif') != 'inactif')
+                    && (resource.data.role != 'eleve'
+                        || !(resource.data.get('statut', 'actif') == 'inactif' && request.resource.data.get('statut', 'actif') != 'inactif')
                         || (resource.data.get('retire_le', null) is timestamp && request.time < resource.data.retire_le + duration.value(10, 'd')));
       allow delete: if false;
     }
 
-    // Bulletins : un élève lit les siens ; lire un bulletin qui n'existe pas encore n'est pas refusé
+    // Bulletins : un élève lit les siens ; lire un bulletin qui n'existe pas encore n'est pas refusé.
+    // APRÈS CLÔTURE, PERSONNE ne modifie ni ne supprime un bulletin depuis le site, pas même un administrateur.
+    // Seule exception : la corbeille des années PASSÉES (champ expire_le).
     match /bulletins/{id} {
-      allow read: if connecte() && (estAdmin() || resource == null || resource.data.eleve_id == request.auth.uid);
-      allow create, delete: if estAdmin();
-      allow update: if estAdmin() && (resource.data.get('cloture', false) != true
-                    || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['expire_le']));
+      function verrouille() {
+        return resource.data.get('cloture', false) == true
+          || (id.matches('.*_ANNUEL') && exists(/databases/$(database)/documents/statistiques_classe/$(resource.data.classe + '_' + resource.data.annee_scolaire + '_ANNUEL')));
+      }
+      function corbeilleSeulement() {
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['expire_le'])
+          && resource.data.get('annee_scolaire', '') != anneeActive();
+      }
+      // Ce qu'un enseignant peut écrire : les notes de SES matières, dans SES classes, pour l'année en cours, semestre non clôturé
+      function saisieProf(notesAvant) {
+        let d = request.resource.data;
+        return estProf()
+          && d.cloture == false && d.annee_scolaire == anneeActive() && d.semestre in [1, 2]
+          && id == d.eleve_id + '_' + d.annee_scolaire + '_S' + string(d.semestre)
+          && d.maj_par == profil().nom && d.maj_le == request.time
+          && fiche(d.eleve_id).classe == d.classe && fiche(d.eleve_id).get('statut', 'actif') != 'inactif'
+          && matieresDe(d.classe).size() > 0
+          && d.notes.diff(notesAvant).affectedKeys().hasOnly(matieresDe(d.classe));
+      }
+      allow read: if connecte() && (estAdmin() || resource == null || resource.data.eleve_id == request.auth.uid
+                  || enseigneEn(fiche(resource.data.eleve_id).classe));
+      allow create: if (estAdmin() && request.resource.data.annee_scolaire == anneeActive())   // jamais recréé dans une année passée
+                    || (request.resource.data.keys().hasOnly(['eleve_id', 'classe', 'semestre', 'annee_scolaire', 'notes', 'cloture', 'maj_le', 'maj_par']) && saisieProf({}));
+      allow update: if (estAdmin() && (!verrouille() || corbeilleSeulement()))
+                    || (resource.data.get('cloture', false) != true
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['classe', 'notes', 'maj_le', 'maj_par'])
+                        && saisieProf(resource.data.get('notes', {})));
+      allow delete: if estAdmin() && (resource == null || !verrouille() || resource.data.get('expire_le', null) != null);
     }
 
-    // Classements : lisibles seulement par les élèves de cette classe CETTE année-là :
+    // Classements : lisibles seulement par les élèves de cette classe CETTE année-là (et ses enseignants) :
     // - inscrits au classement (eleves_uids) ;
     // - ou élève actif de la classe pendant l'année active (arrivé après la clôture du 1er semestre) ;
     // - ou dont le bulletin du 1er semestre de cette année porte cette classe (classements anciens).
     // Un élève ne voit donc ni les promotions précédentes de sa classe, ni, après son départ, la nouvelle promotion.
+    // Un classement publié ne change plus.
     match /statistiques_classe/{id} {
+      function anneePubliee() { return exists(/databases/$(database)/documents/statistiques_classe/$(resource.data.classe + '_' + resource.data.annee_scolaire + '_ANNUEL')); }
       allow read: if connecte() && (estAdmin() || resource == null
+                  || enseigneEn(resource.data.classe)
                   || request.auth.uid in resource.data.get('eleves_uids', [])
-                  || (profil().get('statut', 'actif') != 'inactif'
+                  || (profil().role == 'eleve' && actif()
                       && profil().get('classe', '') == resource.data.classe
-                      && resource.data.get('annee_scolaire', '') == get(/databases/$(database)/documents/config/annee_active).data.valeur)
+                      && resource.data.get('annee_scolaire', '') == anneeActive())
                   || get(/databases/$(database)/documents/bulletins/$(monBulletinS1(resource.data.annee_scolaire))).data.classe == resource.data.classe);
-      allow write: if estAdmin();
+      allow create: if estAdmin() && request.resource.data.annee_scolaire == anneeActive();
+      // Reprise d'une clôture interrompue, document vide laissé par une ancienne version, ou corbeille d'une année passée
+      allow update: if estAdmin() && (!(resource.data.get('classement', null) is list)
+                    || (resource.data.get('semestre', 0) == 2 && !anneePubliee())
+                    || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['expire_le']) && resource.data.get('annee_scolaire', '') != anneeActive()));
+      allow delete: if estAdmin() && (resource == null || resource.data.get('expire_le', null) != null || !(resource.data.get('classement', null) is list));
+    }
+
+    // Annonces : à toute l'école, à une classe, ou à des élèves précis (que les autres ne peuvent pas lire)
+    match /annonces/{id} {
+      allow read: if connecte() && (estAdmin() || resource == null
+                  || (actif() && (resource.data.cible == 'tous'
+                      || (resource.data.cible == 'classe' && profil().role == 'eleve' && resource.data.classe == profil().get('classe', ''))))
+                  || (resource.data.cible == 'eleve' && request.auth.uid in resource.data.eleves_uids));
+      allow create, update: if estAdmin()
+                    && request.resource.data.cible in ['tous', 'classe', 'eleve']
+                    && request.resource.data.titre is string && request.resource.data.titre.size() <= 120
+                    && request.resource.data.texte is string && request.resource.data.texte.size() <= 2000;
+      allow delete: if estAdmin();
+    }
+
+    // Appareils abonnés aux notifications : chacun gère les siens ; l'admin les lit pour envoyer
+    match /abonnements/{id} {
+      allow read: if connecte() && (estAdmin() || resource == null || resource.data.uid == request.auth.uid);
+      allow create, update: if connecte() && request.resource.data.uid == request.auth.uid
+                    && id.matches(request.auth.uid + '_[a-f0-9]{16}')
+                    && request.resource.data.keys().hasOnly(['uid', 'role', 'endpoint', 'p256dh', 'auth', 'cree_le'])
+                    && request.resource.data.role == profil().role
+                    && request.resource.data.endpoint is string && request.resource.data.endpoint.size() < 1000
+                    && request.resource.data.endpoint.matches('https://.*')
+                    && request.resource.data.p256dh is string && request.resource.data.p256dh.size() < 200
+                    && request.resource.data.auth is string && request.resource.data.auth.size() < 100;
+      allow delete: if connecte() && (estAdmin() || resource == null || resource.data.uid == request.auth.uid);
     }
 
     match /corbeille/{id} { allow read, write: if estAdmin(); }
 
     match /config/{id} {
       allow read: if connecte();
-      allow write: if estAdmin();
+      // L'année active avance, ne recule jamais (sinon les résultats d'une année passée pourraient être refaits)
+      allow create: if estAdmin();
+      allow update: if estAdmin() && (id != 'annee_active' || request.resource.data.get('valeur', '') >= resource.data.get('valeur', ''));
     }
   }
 }
