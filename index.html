@@ -237,6 +237,24 @@
   .nav-item[aria-current=page] { background: var(--colline-pale); color: var(--colline); box-shadow: inset 3px 0 0 var(--corail); }
   .nav-annee { display: none; }
   .contenu { padding: 18px 14px 60px; min-width: 0; }
+  #btn-menu, .menu-tete, .menu-compte, .menu-voile { display: none; }
+  @media screen and (max-width: 959px) {
+    body[data-role="admin"][data-ecran="admin"] .barre { position: sticky; top: 0; z-index: 20; }
+    body[data-role="admin"] #btn-menu { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; }
+    body[data-role="admin"]:has(#vue-admin.mode-bulletin) #btn-menu { display: none; }
+    body[data-role="admin"] #btn-mdp, body[data-role="admin"] #btn-deconnexion, body[data-role="admin"] .barre .qui { display: none; }
+    body[data-role="admin"] .nav { display: none; position: fixed; inset: 0 0 0 auto; z-index: 41; width: min(310px, 86vw); padding: 10px 12px 20px; border: 0; background: var(--feuille); overflow-y: auto; overscroll-behavior: contain; box-shadow: -14px 0 40px rgba(0,0,0,.28); }
+    body[data-role="admin"].menu-ouvert .nav { display: block; animation: menu-entre .18s ease-out; }
+    body[data-role="admin"].menu-ouvert .menu-voile { display: block; position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.45); }
+    body.menu-ouvert { overflow: hidden; }
+    body[data-role="admin"] .nav-liste { flex-direction: column; gap: 2px; padding: 0; overflow: visible; }
+    body[data-role="admin"] .nav-item { width: 100%; height: 46px; font-size: 15px; }
+    body[data-role="admin"] .menu-tete { display: flex; align-items: center; justify-content: space-between; padding: 0 0 6px 13px; font-family: var(--titre); font-size: 19px; }
+    .menu-tete button { width: 44px; height: 44px; border: 0; border-radius: 9px; background: transparent; color: var(--encre-2); font-size: 18px; cursor: pointer; }
+    body[data-role="admin"] .menu-compte { display: block; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--trait); }
+  }
+  @keyframes menu-entre { from { transform: translateX(40px); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { body .nav { animation: none !important; } }
   @media (min-width: 960px) {
     .admin { display: grid; grid-template-columns: 240px 1fr; gap: 28px; padding: 0 20px; }
     .nav { top: 0; align-self: start; border: 0; padding-top: 26px; background: transparent; }
@@ -704,7 +722,7 @@
   @media print { .hors-connexion { display: none; } }
 
   /* ---------- Enseignants, annonces, notifications, évolution ---------- */
-  body[data-role="prof"] .nav-item:not([data-tab="notes"]):not([data-tab="infos"]), body:not([data-role="prof"]) .nav-item[data-tab="infos"] { display: none; }
+  body[data-role="prof"] .nav-item[data-tab]:not([data-tab="notes"]):not([data-tab="infos"]), body:not([data-role="prof"]) .nav-item[data-tab="infos"] { display: none; }
   textarea { width: 100%; min-height: 110px; padding: 11px 13px; border: 1px solid var(--trait); border-radius: 10px; background: var(--feuille); font: inherit; font-size: 16px; color: inherit; resize: vertical; }
   .prof-info { margin: 0 0 14px; }
   .cases { border: 0; margin: 0 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
@@ -724,8 +742,8 @@
   .an-tete { display: flex; gap: 12px; align-items: flex-start; } .an-tete > div { flex: 1; min-width: 0; } .an-ico { font-size: 24px; line-height: 1.2; }
   .annonce h3 { margin: 0 !important; font-size: 17px !important; overflow-wrap: anywhere; } .annonce small { color: var(--encre-2); font-size: 13px; } .annonce p { margin: 8px 0 0; white-space: pre-line; overflow-wrap: anywhere; }
   .puce-neuf { display: inline-block; padding: 1px 8px; border-radius: 99px; background: var(--colline-pale); color: var(--colline); font: 700 12px/1.6 var(--texte); vertical-align: 2px; }
-  .notif-bloc { display: flex; gap: 14px; margin-bottom: 16px; padding: 16px; border-radius: 14px; background: var(--colline-pale); border: 1px solid #BFD8CB; } .notif-bloc b { font-size: 16.5px; } .notif-bloc p { margin: 4px 0 12px; } .notif-ico { font-size: 28px; line-height: 1.1; }
-  .notif-bloc .notif-actions { display: flex; flex-wrap: wrap; gap: 10px; } .notif-ok { margin: 0 0 14px; font-size: 13.5px; color: var(--encre-2); }
+  .dlg-notif { text-align: center; } .dlg-notif h2 { margin: 8px 0; } .dlg-notif p { margin: 0 0 16px; } .dlg-notif small { display: block; margin-top: 8px; color: var(--encre-2); font-size: 13.5px; } .notif-ico { font-size: 38px; line-height: 1.1; }
+  .dlg-notif .notif-actions { display: grid; gap: 10px; margin-top: 12px; } .notif-ok { margin: 0 0 14px; font-size: 13.5px; color: var(--encre-2); }
   .notif-ok .lien { background: none; border: 0; padding: 8px 4px; color: var(--colline-2); font-weight: 700; text-decoration: underline; cursor: pointer; }
   .eleve-onglets { margin-bottom: 16px; }
   .v-evolution, .v-annonces { display: none; }
@@ -744,7 +762,7 @@
   .evo-echelle div { position: relative; height: 18px; } .evo-echelle i { position: absolute; transform: translateX(-50%); font-style: normal; font-size: 12px; color: var(--encre-2); }
   .evo-bulle { position: fixed; z-index: 70; max-width: calc(100vw - 16px); padding: 7px 11px; border-radius: 8px; background: var(--encre); color: #fff; font-size: 13.5px; pointer-events: none; } .evo-bulle[hidden] { display: none; }
   @media (max-width: 480px) {
-    .eleve-onglets { display: flex; } .eleve-onglets button { flex: 1; padding: 0 6px; font-size: 13.5px; position: relative; } .eleve-onglets .pastille { position: absolute; top: -7px; right: -3px; } .notif-bloc { padding: 12px 14px; gap: 10px; margin-bottom: 14px; } .notif-bloc p { font-size: 14px; margin-bottom: 10px; } .notif-ico { font-size: 22px; } .evo-choix .segment { display: flex; width: 100%; } .evo-choix .segment button { flex: 1; padding: 0 4px; font-size: 13.5px; }
+    .eleve-onglets { display: flex; } .eleve-onglets button { flex: 1; padding: 0 6px; font-size: 13.5px; position: relative; } .eleve-onglets .pastille { position: absolute; top: -7px; right: -3px; } .evo-choix .segment { display: flex; width: 100%; } .evo-choix .segment button { flex: 1; padding: 0 4px; font-size: 13.5px; }
     .evo-ligne, .evo-echelle { grid-template-columns: 104px 1fr 46px; gap: 8px; } .evo-cartes { grid-template-columns: 1fr 1fr; } .f-verdict { flex-wrap: wrap; height: auto !important; }
   }
 </style>
@@ -756,7 +774,12 @@
 <div id="ecran-chargement" class="ecran">
   <div class="chargement" role="status">
     <span class="sceau" aria-hidden="true"></span>
-    <span>Chargement du portail…</span>
+    <span id="chargement-attente">Chargement du portail…</span>
+    <div id="profil-erreur" class="chargement-lent" hidden>
+      <p id="profil-erreur-texte"></p>
+      <button class="btn" type="button" onclick="location.reload()">Réessayer</button>
+      <button class="btn contour" type="button" id="btn-erreur-deconnexion">Déconnexion</button>
+    </div>
     <div id="chargement-lent" class="chargement-lent" hidden>
       <p><b>Le chargement est plus long que prévu.</b><br>Vérifiez votre connexion internet, puis réessayez.</p>
       <button class="btn" type="button" onclick="location.reload()">Réessayer</button>
@@ -771,7 +794,7 @@
     var lent = document.getElementById("chargement-lent"), minuteur = null;
     function suivre() {
       clearTimeout(minuteur); lent.hidden = true;
-      if (document.body.dataset.ecran === "chargement") minuteur = setTimeout(function () { lent.hidden = false; }, 12000);
+      if (document.body.dataset.ecran === "chargement") minuteur = setTimeout(function () { lent.hidden = !document.getElementById("profil-erreur").hidden; }, 12000);
     }
     suivre();
     new MutationObserver(suivre).observe(document.body, { attributes: true, attributeFilter: ["data-ecran"] });
@@ -822,7 +845,7 @@
         </div>
         <details class="aide-install" id="installer-android" hidden><summary>📲 Installer l'application</summary><p>Dans Chrome : menu <b>⋮</b> → <b>« Installer l'application »</b> (choisissez « Installer », pas « Créer un raccourci »).</p></details>
         <details class="aide-install" id="installer-ios" hidden><summary>📲 Installer l'application</summary><p>Dans Safari : <b>Partager</b> <span aria-hidden="true">⎋</span> → <b>« Sur l'écran d'accueil »</b>.</p></details>
-        <p class="pied">🔒 Pour votre sécurité, fermer l'onglet ou le navigateur vous déconnecte.<br>Aucun e-mail reçu ? Adressez-vous au secrétariat du CMC.</p>
+        <p class="pied">🔒 Vous restez connecté sur cet appareil. S'il est partagé, touchez « Déconnexion » après usage.<br>Aucun e-mail reçu ? Adressez-vous au secrétariat du CMC.</p>
         <p class="pied pied-legal"><a href="confidentialite.html">Confidentialité et conditions d'utilisation</a></p>
       </form>
     </div>
@@ -838,6 +861,7 @@
       <span class="qui" id="barre-nom"></span>
       <button class="btn" id="btn-mdp" type="button" title="Changer mon mot de passe" aria-label="Changer mon mot de passe">🔑<span class="lib-mdp"> Mot de passe</span></button>
       <button class="btn" id="btn-deconnexion" type="button">Déconnexion</button>
+      <button class="btn" id="btn-menu" type="button" aria-expanded="false" aria-controls="menu-admin"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg> Menu</button>
     </div>
   </header>
 
@@ -850,7 +874,9 @@
 
   <!-- ===== Vue administration ===== -->
   <div id="vue-admin" class="admin">
-    <nav class="nav" aria-label="Administration">
+    <div class="menu-voile" id="menu-voile"></div>
+    <nav class="nav" id="menu-admin" aria-label="Administration">
+      <div class="menu-tete"><b>Menu</b><button type="button" id="btn-menu-fermer" aria-label="Fermer le menu">✕</button></div>
       <div class="nav-liste">
         <button class="nav-item" data-tab="resume" aria-current="page" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
@@ -887,6 +913,10 @@
           Administrateurs</button>
       </div>
       <div class="nav-annee">Année scolaire active<b id="annee-active">—</b></div>
+      <div class="menu-compte">
+        <button class="nav-item" type="button" data-relais="btn-mdp"><span aria-hidden="true">🔑</span> Changer mon mot de passe</button>
+        <button class="nav-item" type="button" data-relais="btn-deconnexion"><span aria-hidden="true">🚪</span> Déconnexion</button>
+      </div>
     </nav>
 
     <main class="contenu">
@@ -1032,6 +1062,7 @@
       </section>
       <section id="panel-annonces" class="panneau panneau-admin">
         <h2>📢 Annonces</h2>
+        <div id="an-notif"></div>
         <p class="intro">Elles s'affichent dans le portail et arrivent sur les téléphones abonnés. Les résultats sont annoncés automatiquement à chaque clôture. <b id="an-abonnes"></b></p>
         <div class="grille-form deux">
           <div class="champ"><label for="an-type">Type</label><select id="an-type"><option value="info">📢 Information</option><option value="fete">🎉 Fête ou journée culturelle</option><option value="reunion">👥 Réunion</option><option value="examen">📝 Examen ou devoir</option><option value="discipline">⚠️ Discipline</option></select></div>
@@ -1121,6 +1152,13 @@
     </section>
   </main>
   <p class="pied-impression" id="pied-impression" aria-hidden="true"></p>
+  <dialog id="dlg-notif" class="dlg-mdp dlg-notif" aria-labelledby="dlg-notif-titre">
+    <div class="notif-ico" aria-hidden="true">🔔</div>
+    <h2 id="dlg-notif-titre"></h2>
+    <p id="dlg-notif-texte"></p>
+    <div class="statut" id="status-notif" role="status"></div>
+    <div class="notif-actions"><button class="btn" type="button" id="btn-notif-oui">Activer</button><button class="btn contour" type="button" id="btn-notif-non">Plus tard</button></div>
+  </dialog>
   <dialog id="dlg-mdp" class="dlg-mdp" aria-labelledby="dlg-mdp-titre">
     <form id="form-mdp" method="dialog" novalidate>
       <h2 id="dlg-mdp-titre">🔑 Changer mon mot de passe</h2>
@@ -1143,7 +1181,7 @@
   import { initializeAppCheck, ReCaptchaEnterpriseProvider, getToken } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app-check.js";
   import {
     getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
-    onAuthStateChanged, signOut, setPersistence, browserSessionPersistence, deleteUser,
+    onAuthStateChanged, signOut, setPersistence, indexedDBLocalPersistence, browserLocalPersistence, deleteUser,
     EmailAuthProvider, reauthenticateWithCredential, updatePassword, sendPasswordResetEmail
   } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
   import {
@@ -1172,7 +1210,8 @@
   auth.languageCode = "fr";   // e-mails Firebase (réinitialisation du mot de passe) en français
   // Connexion gardée seulement pour l'onglet ouvert : fermer l'onglet ou le navigateur déconnecte.
   // (Une session déjà ouverte avant cette version est aussi basculée dans ce mode.)
-  const persistancePrete = setPersistence(auth, browserSessionPersistence).catch((e) => console.error("Persistance de session :", e));
+  // Le compte reste connecté sur l'appareil, même application fermée, jusqu'au clic sur « Déconnexion »
+  const persistancePrete = setPersistence(auth, indexedDBLocalPersistence).catch(() => setPersistence(auth, browserLocalPersistence)).catch((e) => console.error("Persistance de session :", e));
   const db = getFirestore(app);
 
   // ================= BARÈME : coefficients par classe (modifiable) =================
@@ -1588,7 +1627,7 @@
     if (!email || !password) { showStatus("status-login", "Saisissez l'adresse e-mail et le mot de passe.", false); return; }
     cacherStatus("status-login");
     occupe($("btn-login"), async () => {
-      try { await persistancePrete; await signInWithEmailAndPassword(auth, email, password); $("l-password").value = ""; }
+      try { await persistancePrete; vientDeSeConnecter = true; await signInWithEmailAndPassword(auth, email, password); $("l-password").value = ""; }
       catch (e) { showStatus("status-login", messageErreur(e), false); }
     });
   });
@@ -1625,6 +1664,7 @@
     } finally { btn.disabled = false; }
   });
 
+  $("btn-erreur-deconnexion").addEventListener("click", () => $("btn-deconnexion").click());
   $("btn-deconnexion").addEventListener("click", () => {
     if (!abandonnerSaisie()) return;
     arreterEcouteurs(); session = null;
@@ -1647,9 +1687,11 @@
     if (auth.currentUser !== user) return;   // déconnecté (ou autre compte) pendant l'attente
     if (erreurLecture) {
       arreterEcouteurs();
-      await signOut(auth);
-      showStatus("status-login", erreurLecture.code === "permission-denied" ? messageErreur(erreurLecture)
-        : "Connexion internet trop instable : votre profil n'a pas pu être chargé. Votre compte n'est pas en cause : vérifiez le réseau puis reconnectez-vous.", false);
+      // Réseau faible : le compte reste connecté, on réessaie dès que la connexion revient
+      $("profil-erreur-texte").textContent = erreurLecture.code === "permission-denied" ? messageErreur(erreurLecture)
+        : "Connexion internet trop instable pour ouvrir votre compte. Vous restez connecté : réessayez dès que le réseau revient.";
+      $("chargement-attente").hidden = true; $("profil-erreur").hidden = false;
+      window.addEventListener("online", () => location.reload(), { once: true });
       return;
     }
     if (!profil || !["admin", "eleve", "prof"].includes(profil.role)) {
@@ -1671,6 +1713,8 @@
       $("barre-role").textContent = "Administration";
       afficher("admin");
       demarrerAdmin();
+      preparerNotifications($("an-notif"));
+      if (location.hash === "#annonces") ouvrirAnnonces();
     } else if (profil.role === "prof") {
       $("barre-role").textContent = "Enseignant";
       afficher("admin");
@@ -1715,9 +1759,35 @@
   remplirSelect($("e-classe"), ORDRE_CLASSES, "Choisir une classe");
   remplirSelect($("ar-classe"), ORDRE_CLASSES, null);
 
-  document.querySelectorAll(".nav-item").forEach((tab) => {
+  // ---- Menu de l'administration sur téléphone ----
+  const menuAdmin = $("menu-admin");
+  function basculerMenu(ouvrir) {
+    const avant = document.body.classList.contains("menu-ouvert");
+    document.body.classList.toggle("menu-ouvert", ouvrir);
+    $("btn-menu").setAttribute("aria-expanded", String(ouvrir));
+    if (ouvrir) menuAdmin.querySelector(".nav-item[aria-current]").focus({ preventScroll: true });
+    else if (avant) $("btn-menu").focus({ preventScroll: true });
+  }
+  $("btn-menu").addEventListener("click", () => basculerMenu(true));
+  ["btn-menu-fermer", "menu-voile"].forEach((id) => $(id).addEventListener("click", () => basculerMenu(false)));
+  matchMedia("(min-width: 960px)").addEventListener("change", () => basculerMenu(false));
+  menuAdmin.addEventListener("click", (e) => {
+    if (!document.body.classList.contains("menu-ouvert") || !e.target.closest(".nav-item")) return;
+    basculerMenu(false); window.scrollTo(0, 0);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (!document.body.classList.contains("menu-ouvert")) return;
+    if (e.key === "Escape") basculerMenu(false);
+    if (e.key !== "Tab") return;
+    const b = Array.from(menuAdmin.querySelectorAll("button")).filter((x) => x.offsetParent);   // le clavier reste dans le menu
+    if (e.shiftKey && document.activeElement === b[0]) { e.preventDefault(); b.at(-1).focus(); }
+    else if (!e.shiftKey && document.activeElement === b.at(-1)) { e.preventDefault(); b[0].focus(); }
+  });
+  document.querySelectorAll("[data-relais]").forEach((b) => b.addEventListener("click", () => $(b.dataset.relais).click()));
+
+  document.querySelectorAll(".nav-item[data-tab]").forEach((tab) => {
     tab.addEventListener("click", () => {
-      document.querySelectorAll(".nav-item").forEach((t) => t.removeAttribute("aria-current"));
+      document.querySelectorAll(".nav-item[data-tab]").forEach((t) => t.removeAttribute("aria-current"));
       tab.setAttribute("aria-current", "page");
       document.querySelectorAll(".panneau-admin").forEach((p) => p.classList.toggle("actif", p.id === "panel-" + tab.dataset.tab));
       tab.scrollIntoView({ block: "nearest", inline: "center" });
@@ -3711,11 +3781,11 @@
     afficherListe();
   }
   let marquerLues = () => {};
-  const ouvrirAnnonces = () => { if (!session) return; if (estProf()) document.querySelector(".nav-item[data-tab='infos']").click(); else if (session.profil.role === "eleve") choisirVueEleve("annonces"); };
+  const ouvrirAnnonces = () => { if (!session) return; if (session.profil.role === "admin") document.querySelector(".nav-item[data-tab='annonces']").click(); else if (estProf()) document.querySelector(".nav-item[data-tab='infos']").click(); else if (session.profil.role === "eleve") choisirVueEleve("annonces"); };
   // Clic sur une notification alors que le portail est déjà ouvert
   if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", (e) => {
-    if (!e.data || e.data.type !== "ouvrir-annonces" || !session || session.profil.role === "admin") return;
-    preparerLecteur(...(estProf() ? [$("infos-zone"), $("infos-notif")] : [$("annonces-eleve"), $("notif-eleve")]));
+    if (!e.data || e.data.type !== "ouvrir-annonces" || !session) return;
+    if (session.profil.role !== "admin") preparerLecteur(...(estProf() ? [$("infos-zone"), $("infos-notif")] : [$("annonces-eleve"), $("notif-eleve")]));
     ouvrirAnnonces();
   });
 
@@ -3729,22 +3799,44 @@
     const j = sub.toJSON(), ref = doc(db, "abonnements", await idAbonnement(sub.endpoint));
     if (!(await getDoc(ref)).exists()) await setDoc(ref, { uid: session.uid, role: session.profil.role, endpoint: sub.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, cree_le: serverTimestamp() });
   }
+  // La demande s'ouvre dans une fenêtre après la connexion (le navigateur exige un clic avant sa propre question).
+  // « Plus tard » : elle revient 5 jours après, ou à la prochaine connexion ; un rappel discret reste dans la page.
+  let vientDeSeConnecter = false, notifProposee = false;
+  const dlgNotif = $("dlg-notif");
   async function preparerNotifications(zone) {
     zone.innerHTML = "";
     if (session.profil.statut === "inactif") return;
-    const uid = session.uid, clePlusTard = "cmc_notif_plus_tard";
+    const uid = session.uid, clePlusTard = "cmc_notif_plus_tard_" + uid, admin = session.profil.role === "admin";
     const iphone = /iphone|ipad|ipod/i.test(navigator.userAgent), installee = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-    const bloc = (titre, texte, boutons) => {
-      zone.innerHTML = "<div class='notif-bloc'><span class='notif-ico' aria-hidden='true'>🔔</span><div><b>" + titre + "</b><p>" + texte + "</p><div class='notif-actions'>" + (boutons || "") + "</div><div class='statut' id='status-notif' role='status'></div></div></div>";
-    };
     let attente = 0; try { attente = Number(localStorage.getItem(clePlusTard)) || 0; } catch (e) {}
+    const plusTard = () => { try { localStorage.setItem(clePlusTard, String(Date.now() + 5 * 86400000)); } catch (e) {} };
+    const ouvrir = (titre, texte, activable) => {
+      $("dlg-notif-titre").textContent = titre; $("dlg-notif-texte").innerHTML = texte;
+      $("btn-notif-oui").hidden = !activable; $("btn-notif-non").textContent = activable ? "Plus tard" : "J'ai compris";
+      cacherStatus("status-notif");
+      $("btn-notif-non").onclick = () => dlgNotif.close();
+      dlgNotif.onclose = plusTard;
+      if (!dlgNotif.open) dlgNotif.showModal();
+    };
+    // Rappel discret dans la page, et fenêtre si c'est le moment
+    const inviter = (titre, texte, activable) => {
+      zone.innerHTML = "<p class='notif-ok'>🔕 Notifications désactivées sur cet appareil. <button type='button' class='lien' id='btn-notif-ouvrir'>" + (activable ? "Activer" : "Comment faire ?") + "</button></p>";
+      $("btn-notif-ouvrir").addEventListener("click", () => ouvrir(titre, texte, activable));
+      if (!notifProposee && (vientDeSeConnecter || Date.now() > attente)) ouvrir(titre, texte, activable);
+      notifProposee = true;
+    };
     if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
       // Sur iPhone, les notifications n'existent que pour l'application installée (iOS 16.4 ou plus)
-      if (iphone && !installee && Date.now() > attente) bloc("Recevez les messages de l'école sur votre iPhone", "Installez d'abord l'application : dans Safari, <b>Partager</b> → <b>« Sur l'écran d'accueil »</b>. Ouvrez-la ensuite pour activer les notifications.");
+      if (iphone && !installee) inviter("Recevez les messages de l'école sur votre iPhone", "Installez d'abord l'application : dans Safari, <b>Partager</b> → <b>« Sur l'écran d'accueil »</b>. Ouvrez-la ensuite pour activer les notifications.");
+      else if (!/android|iphone|ipad/i.test(navigator.userAgent)) return;   // vieil ordinateur : rien à proposer
+      else inviter("Ce navigateur ne reçoit pas les notifications", iphone ? "Il faut un iPhone à jour (iOS 16.4 ou plus)." : "Ouvrez le portail dans <b>Chrome</b> (et non depuis WhatsApp ou Facebook), puis connectez-vous.");
       return;
     }
     let cle = null, reg = null, sub = null;
-    try { cle = (await (await fetch("api/notifier")).json()).cle; } catch (e) { return; }
+    for (let essai = 0; essai < 3 && cle === null; essai++) {   // réseau faible : on insiste un peu
+      if (essai) await new Promise((f) => setTimeout(f, 3000));
+      try { cle = (await (await fetch("api/notifier")).json()).cle || ""; } catch (e) { /* nouvel essai */ }
+    }
     if (!cle) return;   // pas encore configuré côté serveur : ne rien promettre
     try { reg = await navigator.serviceWorker.ready; sub = await reg.pushManager.getSubscription(); } catch (e) { return; }
     if (!session || session.uid !== uid) return;
@@ -3753,30 +3845,29 @@
       $("btn-notif-couper").addEventListener("click", (ev) => occupe(ev.currentTarget, async () => {
         try { const s = await reg.pushManager.getSubscription(); if (s) { await deleteDoc(doc(db, "abonnements", await idAbonnement(s.endpoint))); } } catch (e) { console.error(e); return; }
         try { localStorage.setItem("cmc_notif_non_" + uid, "1"); } catch (e) {}
-        proposer();
+        notifProposee = true; proposer();
       }));
     };
     const activer = async () => {
       const permission = await Notification.requestPermission();
-      if (permission !== "granted") { refuse(); return; }
+      if (permission !== "granted") { if (dlgNotif.open) dlgNotif.close(); if (permission === "denied") refuse(); return; }
       let s = await reg.pushManager.getSubscription();
       const memeCle = s && s.options && s.options.applicationServerKey && btoa(String.fromCharCode(...new Uint8Array(s.options.applicationServerKey))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "") === cle;
       if (s && !memeCle) { await s.unsubscribe(); s = null; }
       s = s || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: octets(cle) });
       await enregistrerAbonnement(s);
       try { localStorage.removeItem("cmc_notif_non_" + uid); } catch (e) {}
+      dlgNotif.onclose = null; if (dlgNotif.open) dlgNotif.close();
       actives();
     };
-    const refuse = () => bloc("Les notifications sont bloquées", "Pour recevoir les messages de l'école : ouvrez les réglages du navigateur (ou de l'application) pour ce site, puis autorisez les <b>notifications</b>.");
+    const refuse = () => inviter("Les notifications sont bloquées", "Pour recevoir les messages de l'école : ouvrez les réglages du navigateur (ou de l'application) pour ce site, puis autorisez les <b>notifications</b>.");
     const proposer = () => {
-      bloc("Ne manquez aucune nouvelle de l'école", "Résultats, fêtes, réunions : recevez-les gratuitement sur ce téléphone, comme un message WhatsApp, même application fermée. <small>Sur votre téléphone personnel uniquement.</small>",
-        "<button class='btn' type='button' id='btn-notif-oui'>Activer</button><button class='btn contour' type='button' id='btn-notif-non'>Plus tard</button>");
-      $("btn-notif-oui").addEventListener("click", (ev) => occupe(ev.currentTarget, () => activer().catch((e) => { console.error(e); showStatus("status-notif", "L'activation a échoué. Vérifiez votre connexion, puis réessayez.", false); })));
-      $("btn-notif-non").addEventListener("click", () => { try { localStorage.setItem(clePlusTard, String(Date.now() + 5 * 86400000)); } catch (e) {} zone.innerHTML = ""; });
+      $("btn-notif-oui").onclick = (ev) => occupe(ev.currentTarget, () => activer().catch((e) => { console.error(e); showStatus("status-notif", e && e.code ? messageErreur(e) : "L'activation a échoué. Vérifiez votre connexion, puis réessayez.", false); }));
+      inviter("Activer les notifications ?", (admin ? "Recevez sur cet appareil les annonces envoyées à toute l'école : vous verrez ainsi qu'elles sont bien parties."
+        : "Résultats, fêtes, réunions : recevez-les gratuitement sur cet appareil, comme un message WhatsApp, même application fermée.") + " <small>Sur votre appareil personnel uniquement.</small>", true);
     };
     let coupe = false; try { coupe = localStorage.getItem("cmc_notif_non_" + uid) === "1"; } catch (e) {}
     if (Notification.permission === "granted" && sub && !coupe) { try { await activer(); } catch (e) { console.warn("Abonnement :", e); } return; }
-    if (Date.now() < attente) return;
     if (Notification.permission === "denied") refuse(); else proposer();
   }
 

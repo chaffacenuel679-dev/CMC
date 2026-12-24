@@ -78,7 +78,7 @@ export default async function handler(req, res) {
   for (const l of await rL.json()) {
     if (!l.document) continue;
     const s = { ...champs(l.document), nom: l.document.name };
-    if (!voulus.has(s.uid) && !(a.cible === "tous" && s.role === "prof")) continue;
+    if (!voulus.has(s.uid) && !(a.cible === "tous" && (s.role === "prof" || s.role === "admin"))) continue;
     let hote = ""; try { const u = new URL(s.endpoint); hote = u.protocol === "https:" ? u.hostname : ""; } catch { /* adresse invalide */ }
     if (!SERVICES.some((r) => r.test(hote))) continue;
     if (!appareils.has(s.endpoint)) appareils.set(s.endpoint, { ...s, noms: [] });
