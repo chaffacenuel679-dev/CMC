@@ -3895,7 +3895,7 @@
     remplirSelect($("evo-annee"), annees.slice().reverse(), null); $("evo-annee").value = anneeEvo;
     $("evo-annee-champ").hidden = annees.length < 2;
     document.querySelectorAll("[data-periode]").forEach((b) => { const on = b.dataset.periode === periodeEvo; b.classList.toggle("active", on); b.setAttribute("aria-pressed", String(on)); });
-    zone.innerHTML = periodeEvo === "an" ? graphiqueAnnee(parcours[anneeEvo]) : graphiqueSemestre(parcours[anneeEvo]["S" + periodeEvo], periodeEvo);
+    zone.innerHTML = periodeEvo === "an" ? graphiqueAnnee(parcours[anneeEvo]) : bilanSemestre(parcours[anneeEvo]["S" + periodeEvo], periodeEvo);
     brancherInfobulles(zone);
   }
   const moyennesParMatiere = (d) => d ? new Map(lignesBulletin(d.classe, d.notes || {}).lignes.filter((l) => l.moy !== null).map((l) => [l.mat, l.moy])) : new Map();
@@ -3903,14 +3903,12 @@
   const barre = (v, cls, bulle) => "<div class='evo-piste' tabindex='0' data-bulle='" + esc(bulle) + "'><span class='evo-barre " + cls + "' style='width:" + Math.max(0.5, v * 5) + "%'></span></div>";
   const ECHELLE = "<div class='evo-echelle' aria-hidden='true'><span></span><div><i style='left:0'>0</i><i style='left:50%'>10</i><i style='left:100%'>20</i></div><span></span></div>";
 
-  function graphiqueSemestre(d, sem) {
+  function bilanSemestre(d, sem) {
     const lib = sem === "1" ? "1er semestre" : "2nd semestre", m = Array.from(moyennesParMatiere(d)).sort((a, b) => b[1] - a[1]);
     if (!m.length) return "<div class='vide'>📭 Aucune note au " + lib + " de cette année.</div>";
     return "<div class='evo-cartes'>" + cleCarte("Moyenne du " + lib, d.cloture ? d.moyenne_generale : null, "publiée à la clôture") +
       "<div class='evo-carte'><span>Point fort</span><b class='mot'>" + esc(m[0][0]) + "</b><small>" + fmt(m[0][1], 2) + "</small></div>" +
-      (m.length > 1 ? "<div class='evo-carte'><span>À travailler</span><b class='mot'>" + esc(m.at(-1)[0]) + "</b><small>" + fmt(m.at(-1)[1], 2) + "</small></div>" : "") + "</div>" +
-      "<h3>Moyenne par matière, " + lib + "</h3>" + (d.cloture ? "" : "<p class='ar-aide'>Semestre en cours : ces moyennes peuvent encore changer.</p>") +
-      "<div class='evo-barres'>" + ECHELLE + m.map(([mat, v]) => "<div class='evo-ligne'><span class='evo-mat'>" + esc(mat) + "</span>" + barre(v, "s1", mat + " : " + fmt(v, 2) + " / 20") + "<b>" + fmt(v, 2) + "</b></div>").join("") + "</div>";
+      (m.length > 1 ? "<div class='evo-carte'><span>Doit mieux faire en :</span><b class='mot'>" + esc(m.at(-1)[0]) + "</b><small>" + fmt(m.at(-1)[1], 2) + "</small></div>" : "") + "</div>";
   }
   function graphiqueAnnee(a) {
     const m1 = moyennesParMatiere(a.S1), m2 = moyennesParMatiere(a.S2), mats = Array.from(new Set([...m1.keys(), ...m2.keys()]));
