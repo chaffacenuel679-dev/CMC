@@ -32,6 +32,8 @@ Vercel publie automatiquement la branche `main`. Rien d'autre à faire, sauf dan
 
 ## Les données (Firestore)
 
+Un enseignant a une seule matière, dans une ou plusieurs classes (`affectations` : classe → [matière]).
+
 | Collection | Contenu | Identifiant |
 |---|---|---|
 | `utilisateurs` | Élèves, enseignants, administrateurs | identifiant du compte |
@@ -40,5 +42,20 @@ Vercel publie automatiquement la branche `main`. Rien d'autre à faire, sauf dan
 | `annonces`, `abonnements` | Annonces ; téléphones abonnés aux notifications | |
 | `corbeille` | Archives supprimées, gardées 20 jours | `classe_année` |
 | `config/annee_active` | Année scolaire en cours | |
+
+### Ce qui est effacé de la base, et quand
+
+| Sur le site | Dans la base |
+|---|---|
+| Enseignant supprimé | Compte et téléphones abonnés effacés tout de suite. Les notes saisies restent |
+| Élève retiré | Réintégration possible 10 jours. Ensuite : compte, notes non clôturées, messages personnels et téléphones effacés |
+| Élève parti en fin d'année | La même chose, un an après son départ |
+| Annonce supprimée | Effacée tout de suite |
+| Archive mise à la corbeille | Effacée après 20 jours |
+
+- Le nettoyage se fait seul, une fois par jour, quand un administrateur ouvre le portail (règles v6 nécessaires).
+- Les bulletins clôturés restent : ce sont les archives.
+- L'adresse de connexion (Firebase → Authentication) est effacée quand la personne supprimée essaie de se reconnecter. Sinon, elle s'efface à la main : Firebase interdit à un site de supprimer la connexion d'une autre personne.
+- Un message retiré par une famille, ou un texte d'aide fermé, n'est caché que sur son appareil.
 
 Moyenne annuelle = (1er semestre + 2 × 2nd semestre) / 3. Après une clôture, personne ne peut plus modifier les notes depuis le site.
