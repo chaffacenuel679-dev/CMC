@@ -754,16 +754,14 @@
   .evo-cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 14px 0 20px; }
   .evo-carte { padding: 12px 14px; border: 1px solid var(--trait); border-radius: 12px; } .evo-carte span, .evo-carte small { display: block; font-size: 13px; color: var(--encre-2); } .evo-carte b { font-family: var(--titre); font-size: 25px; } .evo-carte b.mot { font-size: 17px; line-height: 1.5; }
   #evo-zone h3 { font-size: 17px; margin: 0 0 8px; }
-  .evo-ligne, .evo-echelle { display: grid; grid-template-columns: 138px 1fr 50px; gap: 10px; align-items: center; } .evo-ligne { padding: 6px 0; } .evo-ligne > b { font-size: 14px; text-align: right; font-variant-numeric: tabular-nums; line-height: 20px; }
-  .evo-mat { font-size: 14px; line-height: 1.25; } .evo-mat small { display: block; font-size: 12.5px; color: var(--encre-2); }
-  .evo-piste { position: relative; height: 18px; border-radius: 0 4px 4px 0; background: linear-gradient(var(--encre-2), var(--encre-2)) 50% 0 / 1px 100% no-repeat, #F1F5F3; } .evo-piste.vide { visibility: hidden; }
-  .evo-barre { position: absolute; inset: 2px auto 2px 0; border-radius: 0 4px 4px 0; } .evo-barre.s1, .evo-legende .s1 { background: #1F7A4D; } .evo-barre.s2, .evo-legende .s2 { background: #C2701A; }
-  .evo-paire { display: grid; gap: 2px; } .evo-legende { display: flex; gap: 18px; margin: 0 0 8px; font-size: 14px; } .evo-legende i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 7px; vertical-align: -1px; }
-  .evo-echelle div { position: relative; height: 18px; } .evo-echelle i { position: absolute; transform: translateX(-50%); font-style: normal; font-size: 12px; color: var(--encre-2); }
+  .evo-graphe { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--texte); } .evo-graphe text { fill: var(--encre-2); font-size: 12px; } .evo-graphe .titre-axe { font-weight: 700; fill: var(--encre); }
+  .evo-graphe .grille-y { stroke: #E3EAE6; } .evo-graphe .seuil { stroke: var(--encre-2); stroke-dasharray: 4 4; } .evo-graphe .axe { stroke: var(--encre); stroke-width: 1.5; fill: none; } .evo-graphe .fleche { fill: var(--encre); }
+  .evo-graphe .courbe { fill: none; stroke: #1F7A4D; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; } .evo-graphe .point circle:last-of-type { fill: #1F7A4D; stroke: #fff; stroke-width: 2; }
+  .evo-graphe .point { cursor: pointer; outline: none; } .evo-graphe .point:focus-visible circle:last-of-type { stroke: var(--encre); } .evo-graphe .point text { fill: var(--encre); font-weight: 700; paint-order: stroke; stroke: #fff; stroke-width: 4px; }
   .evo-bulle { position: fixed; z-index: 70; max-width: calc(100vw - 16px); padding: 7px 11px; border-radius: 8px; background: var(--encre); color: #fff; font-size: 13.5px; pointer-events: none; } .evo-bulle[hidden] { display: none; }
   @media (max-width: 480px) {
-    .eleve-onglets { display: flex; } .eleve-onglets button { flex: 1; padding: 0 6px; font-size: 13.5px; position: relative; } .eleve-onglets .pastille { position: absolute; top: -7px; right: -3px; } .evo-choix .segment { display: flex; width: 100%; } .evo-choix .segment button { flex: 1; padding: 0 4px; font-size: 13.5px; }
-    .evo-ligne, .evo-echelle { grid-template-columns: 104px 1fr 46px; gap: 8px; } .evo-cartes { grid-template-columns: 1fr 1fr; } .f-verdict { flex-wrap: wrap; height: auto !important; }
+    .eleve-onglets { display: flex; } .eleve-onglets button { flex: 1; padding: 0 6px; font-size: 13.5px; position: relative; } .eleve-onglets .pastille { position: absolute; top: -7px; right: -3px; } .evo-choix .segment { display: flex; width: 100%; } .evo-choix .champ { flex: 1 1 0; min-width: 0; } .evo-choix select { width: 100%; } .evo-choix .segment button { flex: 1; padding: 0 4px; font-size: 13.5px; }
+    .evo-cartes { grid-template-columns: 1fr 1fr; } .f-verdict { flex-wrap: wrap; height: auto !important; }
   }
 </style>
 </head>
@@ -1128,6 +1126,7 @@
           <button type="button" data-periode="1">1er sem.</button><button type="button" data-periode="2">2nd sem.</button><button type="button" data-periode="an">Année</button>
         </div>
         <div class="champ" id="evo-annee-champ"><label for="evo-annee">Année scolaire</label><select id="evo-annee"></select></div>
+        <div class="champ"><label for="evo-matiere">Matière</label><select id="evo-matiere"></select></div>
       </div>
       <div id="evo-zone"></div>
     </section>
@@ -3885,6 +3884,10 @@
   document.querySelectorAll("[data-periode]").forEach((b) => b.addEventListener("click", () => { periodeEvo = b.dataset.periode; afficherEvolution(); }));
   $("evo-annee").addEventListener("change", (e) => { anneeEvo = e.target.value; afficherEvolution(); });
 
+  $("evo-matiere").addEventListener("change", () => afficherEvolution());
+  let largeurEvo = 0;
+  window.addEventListener("resize", () => { if ($("vue-eleve").dataset.evue === "evolution" && $("evo-zone").clientWidth !== largeurEvo) afficherEvolution(); });
+
   function afficherEvolution() {
     const zone = $("evo-zone");
     const annees = Object.keys(parcours || {}).sort();
@@ -3895,32 +3898,61 @@
     remplirSelect($("evo-annee"), annees.slice().reverse(), null); $("evo-annee").value = anneeEvo;
     $("evo-annee-champ").hidden = annees.length < 2;
     document.querySelectorAll("[data-periode]").forEach((b) => { const on = b.dataset.periode === periodeEvo; b.classList.toggle("active", on); b.setAttribute("aria-pressed", String(on)); });
-    zone.innerHTML = periodeEvo === "an" ? graphiqueAnnee(parcours[anneeEvo]) : bilanSemestre(parcours[anneeEvo]["S" + periodeEvo], periodeEvo);
+    const a = parcours[anneeEvo], sems = periodeEvo === "an" ? ["1", "2"] : [periodeEvo], bulletins = sems.map((n) => a["S" + n]);
+    const mats = Array.from(new Set(bulletins.flatMap((d) => d ? matieresAcademiques(d.classe).filter((m) => EVALS.some((ev) => present(((d.notes || {})[m] || {})[ev]))) : [])));
+    remplirSelect($("evo-matiere"), mats, "Toutes");
+    largeurEvo = zone.clientWidth;
+    zone.innerHTML = (periodeEvo === "an" ? bilanAnnee(a) : bilanSemestre(bulletins[0], periodeEvo)) + (mats.length ? courbe(bulletins, sems, $("evo-matiere").value, largeurEvo || 320) : "");
     brancherInfobulles(zone);
   }
   const moyennesParMatiere = (d) => d ? new Map(lignesBulletin(d.classe, d.notes || {}).lignes.filter((l) => l.moy !== null).map((l) => [l.mat, l.moy])) : new Map();
   const cleCarte = (lib, m, detail) => "<div class='evo-carte'><span>" + lib + "</span><b>" + (present(m) ? fmt(m, 2) : "—") + "</b><small>" + (present(m) ? mentionDe(m) : detail || "pas encore publiée") + "</small></div>";
-  const barre = (v, cls, bulle) => "<div class='evo-piste' tabindex='0' data-bulle='" + esc(bulle) + "'><span class='evo-barre " + cls + "' style='width:" + Math.max(0.5, v * 5) + "%'></span></div>";
-  const ECHELLE = "<div class='evo-echelle' aria-hidden='true'><span></span><div><i style='left:0'>0</i><i style='left:50%'>10</i><i style='left:100%'>20</i></div><span></span></div>";
+  // Note de l'élève à une évaluation : dans une matière, ou moyenne de toutes les matières (avec les coefficients)
+  function noteEvaluation(d, ev, matiere) {
+    if (!d) return null;
+    const notes = d.notes || {}, bareme = BAREME[d.classe] || {};
+    if (matiere) return present((notes[matiere] || {})[ev]) ? notes[matiere][ev] : null;
+    let total = 0, coefs = 0;
+    matieresAcademiques(d.classe).forEach((m) => { const v = (notes[m] || {})[ev]; if (present(v)) { total += v * bareme[m]; coefs += bareme[m]; } });
+    return coefs ? total / coefs : null;
+  }
+  // Repère cartésien : évaluations en abscisse, note sur 20 en ordonnée
+  function courbe(bulletins, sems, matiere, largeur) {
+    const L = Math.max(260, Math.min(largeur, 760)), H = L < 500 ? 290 : 340, g = 30, dr = 16, h = 34, b = 54, annee = sems.length > 1;
+    const nomSem = (n) => n === "1" ? "1er semestre" : "2nd semestre", nomEval = (ev) => (ev.startsWith("devoir") ? "Devoir " : "Interro ") + ev.slice(-1);
+    const total = sems.length * EVALS.length, x = (i) => g + (L - g - dr - 8) * (i + 0.5) / total, y = (v) => H - b - (H - b - h) * v / 20;
+    const pts = bulletins.flatMap((d, k) => EVALS.map((ev, i) => ({ v: noteEvaluation(d, ev, matiere), x: x(k * EVALS.length + i), nom: nomEval(ev) + (annee ? ", " + nomSem(sems[k]) : "") }))).filter((q) => q.v !== null);
+    const sujet = matiere || "toutes les matières", X0 = H - b;
+    let t = "<svg class='evo-graphe' viewBox='0 0 " + L + " " + H + "' style='max-width:" + L + "px' role='group' aria-label='" + esc("Courbe des notes, " + sujet) + "'>";
+    [5, 10, 15, 20].forEach((v) => { t += "<line class='" + (v === 10 ? "seuil" : "grille-y") + "' x1='" + g + "' x2='" + (L - dr) + "' y1='" + y(v) + "' y2='" + y(v) + "'/>"; });
+    [0, 5, 10, 15, 20].forEach((v) => { t += "<text x='" + (g - 7) + "' y='" + (y(v) + 4) + "' text-anchor='end'>" + v + "</text>"; });
+    sems.forEach((n, k) => {
+      EVALS.forEach((ev, i) => { const px = x(k * EVALS.length + i), l = ev.startsWith("devoir") ? "D" : "I"; t += "<line class='axe' x1='" + px + "' x2='" + px + "' y1='" + X0 + "' y2='" + (X0 + 5) + "'/><text x='" + px + "' y='" + (X0 + 19) + "' text-anchor='middle'>" + (annee ? l : l === "D" ? "Dev. " : "Int. ") + ev.slice(-1) + "</text>"; });
+      if (annee) t += "<text class='titre-axe' x='" + (x(k * EVALS.length) + x((k + 1) * EVALS.length - 1)) / 2 + "' y='" + (H - 14) + "' text-anchor='middle'>" + nomSem(n) + "</text>";
+    });
+    if (annee) { const m = (x(EVALS.length - 1) + x(EVALS.length)) / 2; t += "<line class='grille-y' style='stroke:#B9C6BF' x1='" + m + "' x2='" + m + "' y1='" + h + "' y2='" + (H - 10) + "'/>"; }
+    else t += "<text class='titre-axe' x='" + (L - dr) + "' y='" + (H - 12) + "' text-anchor='end'>Évaluations</text>";
+    t += "<path class='axe' d='M" + g + " " + (h - 14) + "V" + X0 + "H" + (L - 6) + "'/><path class='fleche' d='M" + g + " " + (h - 20) + "l-4 8h8zM" + L + " " + X0 + "l-8 -4v8z'/>" +
+      "<text class='titre-axe' x='" + (g + 10) + "' y='" + (h - 12) + "'>Note / 20</text>";
+    if (pts.length > 1) t += "<polyline class='courbe' points='" + pts.map((q) => q.x.toFixed(1) + "," + y(q.v).toFixed(1)).join(" ") + "'/>";
+    pts.forEach((q) => {
+      const cy = y(q.v).toFixed(1), bulle = esc(q.nom + " : " + fmt(q.v, 2) + " / 20");
+      t += "<g class='point' tabindex='0' role='img' aria-label='" + bulle + "' data-bulle='" + bulle + "'><circle cx='" + q.x.toFixed(1) + "' cy='" + cy + "' r='" + (annee ? 13 : 20) + "' fill='transparent'/><circle cx='" + q.x.toFixed(1) + "' cy='" + cy + "' r='5.5'/>" +
+        (!annee || L > 600 ? "<text x='" + q.x.toFixed(1) + "' y='" + (cy - 11) + "' text-anchor='middle'>" + fmt(q.v, 2) + "</text>" : "") + "</g>";
+    });
+    return "<h3>Courbe des notes : " + esc(sujet) + "</h3>" + t + "</svg>" + (annee ? "<p class='ar-aide'>I : interrogation, D : devoir. Touchez un point pour voir la note.</p>" : "");
+  }
 
   function bilanSemestre(d, sem) {
     const lib = sem === "1" ? "1er semestre" : "2nd semestre", m = Array.from(moyennesParMatiere(d)).sort((a, b) => b[1] - a[1]);
     if (!m.length) return "<div class='vide'>📭 Aucune note au " + lib + " de cette année.</div>";
     return "<div class='evo-cartes'>" + cleCarte("Moyenne du " + lib, d.cloture ? d.moyenne_generale : null, "publiée à la clôture") +
       "<div class='evo-carte'><span>Point fort</span><b class='mot'>" + esc(m[0][0]) + "</b><small>" + fmt(m[0][1], 2) + "</small></div>" +
-      (m.length > 1 ? "<div class='evo-carte'><span>Doit mieux faire en :</span><b class='mot'>" + esc(m.at(-1)[0]) + "</b><small>" + fmt(m.at(-1)[1], 2) + "</small></div>" : "") + "</div>";
+      (m.length > 1 && tronque(m.at(-1)[1], 2) < 12 ? "<div class='evo-carte'><span>Doit mieux faire en :</span><b class='mot'>" + esc(m.at(-1)[0]) + "</b><small>" + fmt(m.at(-1)[1], 2) + "</small></div>" : "") + "</div>";
   }
-  function graphiqueAnnee(a) {
-    const m1 = moyennesParMatiere(a.S1), m2 = moyennesParMatiere(a.S2), mats = Array.from(new Set([...m1.keys(), ...m2.keys()]));
-    if (!mats.length) return "<div class='vide'>📭 Aucune note cette année.</div>";
-    const ecart = (mat) => m1.has(mat) && m2.has(mat) ? tronque(m2.get(mat), 2) - tronque(m1.get(mat), 2) : null;
-    return "<div class='evo-cartes'>" + cleCarte("1er semestre", a.S1 && a.S1.cloture ? a.S1.moyenne_generale : null) + cleCarte("2nd semestre", a.S2 && a.S2.cloture ? a.S2.moyenne_generale : null) + cleCarte("Année", a.ANNUEL && a.ANNUEL.moyenne_annuelle) + "</div>" +
-      "<h3>Du 1er au 2nd semestre, par matière</h3><p class='evo-legende'><span><i class='s1'></i>1er semestre</span><span><i class='s2'></i>2nd semestre</span></p>" +
-      "<div class='evo-barres double'>" + ECHELLE + mats.map((mat) => {
-        const e = ecart(mat), v1 = m1.get(mat), v2 = m2.get(mat);
-        return "<div class='evo-ligne'><span class='evo-mat'>" + esc(mat) + (e === null ? "" : "<small>" + (Math.abs(e) < 0.005 ? "= stable" : (e > 0 ? "▲ +" : "▼ −") + Math.abs(e).toFixed(2).replace(".", ",")) + "</small>") + "</span><div class='evo-paire'>" +
-          [[v1, "s1", "1er semestre"], [v2, "s2", "2nd semestre"]].map(([v, c, l]) => present(v) ? barre(v, c, mat + ", " + l + " : " + fmt(v, 2) + " / 20") : "<div class='evo-piste vide'></div>").join("") + "</div><b>" + [v1, v2].map((v) => present(v) ? fmt(v, 2) : "—").join("<br>") + "</b></div>";
-      }).join("") + "</div>";
+  function bilanAnnee(a) {
+    if (!moyennesParMatiere(a.S1).size && !moyennesParMatiere(a.S2).size) return "<div class='vide'>📭 Aucune note cette année.</div>";
+    return "<div class='evo-cartes'>" + cleCarte("1er semestre", a.S1 && a.S1.cloture ? a.S1.moyenne_generale : null) + cleCarte("2nd semestre", a.S2 && a.S2.cloture ? a.S2.moyenne_generale : null) + cleCarte("Année", a.ANNUEL && a.ANNUEL.moyenne_annuelle) + "</div>";
   }
   // Infobulle au survol, au toucher ou au clavier
   function brancherInfobulles(zone) {
