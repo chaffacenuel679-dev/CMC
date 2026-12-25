@@ -36,7 +36,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-check.js" />
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js" />
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js" />
-<style>
+<style id="styles">
   /* Polices servies par le site lui-même : pas d'attente d'un autre serveur, texte visible tout de suite */
   @font-face { font-family: "Public Sans"; font-weight: 400; font-display: swap; src: url("polices/public-sans-latin-400-normal.woff2") format("woff2"); }
   @font-face { font-family: "Public Sans"; font-weight: 700; font-display: swap; src: url("polices/public-sans-latin-700-normal.woff2") format("woff2"); }
@@ -65,15 +65,21 @@
     --ombre: 0 1px 2px rgba(21,35,29,.05), 0 8px 24px -12px rgba(21,35,29,.18);
     --ombre-forte: 0 2px 4px rgba(21,35,29,.06), 0 18px 40px -16px rgba(21,35,29,.32);
     --or: #E2B84A;
+    /* iPhone, application installée : la page passe sous l'heure et la batterie (0 px sur les autres appareils) */
+    --haut: env(safe-area-inset-top, 0px); --bas: env(safe-area-inset-bottom, 0px);
+    --gauche: env(safe-area-inset-left, 0px); --droite: env(safe-area-inset-right, 0px);
+    --ecran: calc(100vh - var(--haut));
   }
+  @supports (height: 100dvh) { :root { --ecran: calc(100dvh - var(--haut)); } }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
   body {
-    margin: 0; min-height: 100vh; min-height: 100dvh;
+    margin: 0; min-height: 100vh; min-height: 100dvh; padding-top: var(--haut);
     font-family: var(--texte); font-size: 15px; line-height: 1.5;
     color: var(--encre); background: var(--papier);
     -webkit-font-smoothing: antialiased;
   }
+  body::before { content: ""; position: fixed; inset: 0 0 auto; z-index: 45; height: var(--haut); background: #163D2F; }
   h1, h2, h3 { font-family: var(--titre); margin: 0; line-height: 1.15; letter-spacing: -0.015em; }
   button, input, select { font: inherit; color: inherit; }
   .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -88,8 +94,8 @@
 
   .sceau { display: block; border-radius: 50%; background: #fff var(--logo) center / 84% no-repeat; flex-shrink: 0; }
 
-  #ecran-chargement { min-height: 100vh; min-height: 100dvh; }
-  .chargement { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; color: var(--encre-2); }
+  #ecran-chargement { min-height: var(--ecran); }
+  .chargement { min-height: var(--ecran); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; color: var(--encre-2); }
   .chargement .sceau { width: 76px; height: 76px; box-shadow: 0 0 0 6px var(--colline-pale); }
   @media (prefers-reduced-motion: no-preference) {
     .chargement .sceau { animation: respire 1.6s ease-in-out infinite; }
@@ -97,11 +103,11 @@
   @keyframes respire { 50% { box-shadow: 0 0 0 12px var(--colline-pale); } }
 
   /* ---------- Connexion ---------- */
-  .login { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-rows: auto 1fr; }
+  .login { min-height: var(--ecran); display: grid; grid-template-rows: auto 1fr; }
   .ciel {
     position: relative; overflow: hidden; color: #fff;
     background: linear-gradient(180deg, #163D2F 0%, var(--colline) 70%);
-    padding: 34px 22px 0; min-height: 300px;
+    padding: 34px 22px 0 calc(22px + var(--gauche)); min-height: 300px;
   }
   .ciel .identite { position: relative; z-index: 3; max-width: 420px; }
   .ciel .nom-ecole { font-family: var(--titre); font-weight: 800; font-size: 27px; line-height: 1.05; letter-spacing: -0.02em; margin: 0; }
@@ -118,7 +124,7 @@
   @keyframes leverSoleil { from { transform: translateY(120px); opacity: 0; } 40% { opacity: 1; } to { transform: none; opacity: 1; } }
   @keyframes monter { from { transform: translateY(24px); } to { transform: none; } }
 
-  .login-zone { padding: 6px 18px 40px; display: flex; justify-content: center; align-items: flex-start; }
+  .login-zone { padding: 6px calc(18px + var(--droite)) 40px calc(18px + var(--gauche)); display: flex; justify-content: center; align-items: flex-start; }
   .login-carte { width: 100%; max-width: 420px; background: var(--feuille); border: 1px solid var(--trait); border-radius: 18px; padding: 26px 22px; box-shadow: var(--ombre-forte); margin-top: -28px; position: relative; z-index: 4; }
   .login-carte h1 { font-size: 24px; margin: 4px 0 6px; }
   .login-carte .aide { margin: 0 0 22px; color: var(--encre-2); }
@@ -137,12 +143,12 @@
 
   @media (min-width: 900px) {
     .login { grid-template-rows: none; grid-template-columns: minmax(380px, 46%) 1fr; }
-    .ciel { padding: 56px 52px 0; min-height: 100vh; }
+    .ciel { padding: 56px 52px 0 calc(52px + var(--gauche)); min-height: var(--ecran); }
     .ciel .nom-ecole { font-size: 40px; }
     .ciel .sous-nom { font-size: 17px; }
     .soleil { width: 150px; height: 150px; left: auto; right: 18%; top: auto; bottom: 128px; }
     .collines { height: 210px; }
-    .login-zone { align-items: center; padding: 40px; }
+    .login-zone { align-items: center; padding: 40px calc(40px + var(--droite)) 40px 40px; }
     .login-carte h1 { font-size: 30px; }
     .login-carte { padding: 38px 36px; margin-top: 0; }
     .atouts { display: grid; }
@@ -156,7 +162,7 @@
 
   /* ---------- Formulaires & boutons ---------- */
   .champ { margin-bottom: 14px; }
-  label, .etiquette { display: block; font-size: 13.5px; font-weight: 700; margin-bottom: 6px; color: var(--encre); }
+  label { display: block; font-size: 13.5px; font-weight: 700; margin-bottom: 6px; color: var(--encre); }
   input[type=text], input[type=email], input[type=password], input[type=number], input[type=search], select {
     width: 100%; height: 46px; padding: 0 13px; border: 1.5px solid var(--trait); border-radius: 10px;
     background: var(--feuille); font-size: 16px; transition: border-color .15s, box-shadow .15s;
@@ -203,7 +209,7 @@
   /* ---------- Barre du haut ---------- */
   .barre { background: linear-gradient(100deg, #163D2F 0%, var(--colline) 55%, var(--colline-2) 100%); color: #fff; box-shadow: 0 2px 10px -4px rgba(21,35,29,.4); position: relative; }
   .barre::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: linear-gradient(90deg, var(--corail), var(--or), var(--colline-3)); opacity: .9; }
-  .barre-int { max-width: 1180px; margin: 0 auto; height: 60px; padding: 0 16px; display: flex; align-items: center; gap: 12px; }
+  .barre-int { max-width: 1180px; margin: 0 auto; height: 60px; padding: 0 calc(16px + var(--droite)) 0 calc(16px + var(--gauche)); display: flex; align-items: center; gap: 12px; }
   .barre .sceau { width: 40px; height: 40px; box-shadow: 0 0 0 3px rgba(255,255,255,.15); }
   .barre .ecole { min-width: 0; flex: 1; line-height: 1.15; }
   .barre .ecole b { display: block; font-family: var(--titre); font-weight: 700; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -228,22 +234,22 @@
 
   /* ---------- Admin ---------- */
   .admin { max-width: 1180px; margin: 0 auto; }
-  .nav { position: sticky; top: 0; z-index: 5; background: var(--papier); border-bottom: 1px solid var(--trait); }
-  .nav-liste { display: flex; gap: 4px; overflow-x: auto; padding: 8px 12px; scrollbar-width: none; }
+  .nav { position: sticky; top: var(--haut); z-index: 5; background: var(--papier); border-bottom: 1px solid var(--trait); }
+  .nav-liste { display: flex; gap: 4px; overflow-x: auto; padding: 8px calc(12px + var(--droite)) 8px calc(12px + var(--gauche)); scrollbar-width: none; }
   .nav-liste::-webkit-scrollbar { display: none; }
   .nav-item { flex-shrink: 0; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 13px; border: 0; border-radius: 9px; background: transparent; color: var(--encre-2); font-weight: 700; font-size: 14px; cursor: pointer; white-space: nowrap; }
   .nav-item svg { width: 18px; height: 18px; flex-shrink: 0; }
   .nav-item:hover { color: var(--encre); background: rgba(29,77,59,.06); }
   .nav-item[aria-current=page] { background: var(--colline-pale); color: var(--colline); box-shadow: inset 3px 0 0 var(--corail); }
   .nav-annee { display: none; }
-  .contenu { padding: 18px 14px 60px; min-width: 0; }
+  .contenu { padding: 18px calc(14px + var(--droite)) 60px calc(14px + var(--gauche)); min-width: 0; }
   #btn-menu, .menu-tete, .menu-compte, .menu-voile { display: none; }
   @media screen and (max-width: 959px) {
-    body[data-role="admin"][data-ecran="admin"] .barre { position: sticky; top: 0; z-index: 20; }
+    body[data-role="admin"][data-ecran="admin"] .barre { position: sticky; top: var(--haut); z-index: 20; }
     body[data-role="admin"] #btn-menu { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; }
     body[data-role="admin"]:has(#vue-admin.mode-bulletin) #btn-menu { display: none; }
     body[data-role="admin"] #btn-mdp, body[data-role="admin"] #btn-deconnexion, body[data-role="admin"] .barre .qui { display: none; }
-    body[data-role="admin"] .nav { display: none; position: fixed; inset: 0 0 0 auto; z-index: 41; width: min(310px, 86vw); padding: 10px 12px 20px; border: 0; background: var(--feuille); overflow-y: auto; overscroll-behavior: contain; box-shadow: -14px 0 40px rgba(0,0,0,.28); }
+    body[data-role="admin"] .nav { display: none; position: fixed; inset: 0 0 0 auto; z-index: 41; width: min(310px, 86vw); padding: calc(10px + var(--haut)) calc(12px + var(--droite)) calc(20px + var(--bas)) 12px; border: 0; background: var(--feuille); overflow-y: auto; overscroll-behavior: contain; box-shadow: -14px 0 40px rgba(0,0,0,.28); }
     body[data-role="admin"].menu-ouvert .nav { display: block; animation: menu-entre .18s ease-out; }
     body[data-role="admin"].menu-ouvert .menu-voile { display: block; position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.45); }
     body.menu-ouvert { overflow: hidden; }
@@ -256,8 +262,8 @@
   @keyframes menu-entre { from { transform: translateX(40px); opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { body .nav { animation: none !important; } }
   @media (min-width: 960px) {
-    .admin { display: grid; grid-template-columns: 240px 1fr; gap: 28px; padding: 0 20px; }
-    .nav { top: 0; align-self: start; border: 0; padding-top: 26px; background: transparent; }
+    .admin { display: grid; grid-template-columns: 240px 1fr; gap: 28px; padding: 0 calc(20px + var(--droite)) 0 calc(20px + var(--gauche)); }
+    .nav { align-self: start; border: 0; padding-top: 26px; background: transparent; }
     .nav-liste { flex-direction: column; overflow: visible; padding: 0; gap: 2px; }
     .nav-item { height: 44px; }
     .nav-annee { display: block; margin: 18px 0 0; padding: 14px 16px; border-radius: 12px; background: var(--feuille); border: 1px solid var(--trait); box-shadow: var(--ombre); font-size: 13px; color: var(--encre-2); }
@@ -275,7 +281,7 @@
   .btn.mini { min-height: 32px; padding: 0 10px; font-size: 13px; border-radius: 8px; }
   @media (max-width: 599px) { .btn-ico .lib { display: none; } .btn-ico { min-width: 38px; padding: 0 9px; } }
   .titre-ligne { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 22px 0 6px; }
-  .titre-ligne h3 { margin: 0 !important; }
+  .titre-ligne h3 { margin: 0 !important; } .titre-ligne .btn { flex: none; }
   .titre-annee { font-size: .68em; font-weight: 700; color: var(--encre-2); }
   .btn-titre { margin-left: auto; font-size: 16px; }
   .panneau-admin { display: none; }
@@ -370,7 +376,6 @@
   .corbeille > #corbeille-liste { padding-bottom: 12px; }
   #retires-bloc > .champ, #retires-bloc > #retires-liste, #retires-bloc > .statut { margin-left: 14px; margin-right: 14px; }
   #retires-bloc > #retires-liste { padding-bottom: 12px; }
-  .passage { margin-top: 26px; padding-top: 22px; border-top: 1.5px dashed var(--trait); }
   .succ-groupe { margin: 12px 0; border: 1px solid var(--trait); border-radius: 12px; overflow: hidden; background: var(--feuille); }
   .succ-groupe.attention { border-color: #E8A33D; box-shadow: 0 0 0 3px rgba(232,163,61,.15); }
   .succ-tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; padding: 12px 14px; background: var(--colline-pale); }
@@ -396,8 +401,6 @@
   .passage-verrou .verrou-avance { font-weight: 700; color: var(--encre); margin-bottom: 8px; }
   [hidden] { display: none !important; }
   .etat-clotures .puce-succ.ok { color: var(--reussi); }
-  .succ-classe { font-size: 16px; margin: 0 0 6px; padding: 8px 12px; border-radius: 10px; background: var(--colline-pale); color: var(--colline); }
-  .succ-classe small { font-family: var(--texte); font-weight: 400; font-size: 13px; color: var(--encre-2); margin-left: 6px; }
   .succ-note { margin: 4px 0 8px; font-size: 13.5px; color: var(--encre-2); }
   .succ-masse { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 8px 0; padding: 10px 12px; border: 1.5px dashed #E8C27A; border-radius: 10px; background: #FFF8EA; }
   .succ-masse label { margin: 0; font-size: 14px; }
@@ -405,14 +408,14 @@
   .liste-ligne.a-choisir { background: #FFF4E0; border-radius: 10px; padding: 12px; border-bottom: 0; margin-bottom: 6px; box-shadow: inset 4px 0 0 #E8A33D; }
 
   /* ---------- Vue élève ---------- */
-  .eleve { max-width: 920px; margin: 0 auto; padding: 22px 14px 70px; }
+  .eleve { max-width: 920px; margin: 0 auto; padding: 22px calc(14px + var(--droite)) 70px calc(14px + var(--gauche)); }
   .eleve-tete { position: relative; overflow: hidden; margin-bottom: 18px; padding: 22px 20px; border-radius: 18px; color: #fff;
     background: radial-gradient(420px 220px at 100% 0%, rgba(226,184,74,.22), transparent 70%), linear-gradient(120deg, #163D2F, var(--colline) 60%, var(--colline-2)); box-shadow: var(--ombre-forte); }
   .eleve-tete::after { content: ""; position: absolute; right: -40px; bottom: -70px; width: 220px; height: 140px; border-radius: 50%; background: rgba(255,255,255,.06); box-shadow: -90px 30px 0 rgba(255,255,255,.04); }
   .eleve-tete h1 { position: relative; font-size: 28px; font-weight: 800; }
   .eleve-tete p { position: relative; margin: 6px 0 0; color: rgba(255,255,255,.8); }
   @media (min-width: 600px) { .eleve-tete { padding: 28px 30px; } .eleve-tete h1 { font-size: 32px; } }
-  .eleve-choix { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; margin-bottom: 4px; }
+  .eleve-choix { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 14px; margin-bottom: 4px; }
   .eleve-choix .champ { flex: 1 1 200px; max-width: 280px; margin-bottom: 16px; }
   .eleve-choix .segment { margin-bottom: 16px; }
 
@@ -476,10 +479,6 @@
   .m-grp span { min-width: 38px; font-size: 13px; }
   .m-l2 .m-pts { margin-left: auto; }
   .m-det { min-width: 0; white-space: nowrap; }
-  .m-det i { font-style: normal; font-size: 12px; color: var(--encre-2); margin-right: 5px; }
-  .m-det i + span, .m-det span + i { margin-left: 0; }
-  .m-det span { margin-right: 7px; }
-  .m-det span + i { margin-left: 4px; }
   .m-pts { flex-shrink: 0; white-space: nowrap; font-size: 12.5px; color: var(--encre-2); }
   .m-total { justify-content: space-between; font-weight: 800; background: rgba(228,239,233,.9); box-shadow: inset 0 2px 0 var(--colline); }
   @media (max-width: 719px) {
@@ -508,11 +507,6 @@
   .tampon .sur { font-size: 12.5px; color: var(--encre-2); }
   @media (prefers-reduced-motion: no-preference) { .tampon.frappe { animation: tamponner .5s cubic-bezier(.3,1.5,.5,1) both; } }
   @keyframes tamponner { from { transform: scale(1.5) rotate(-16deg); opacity: 0; } to { transform: rotate(-5deg); opacity: 1; } }
-  .medaille { display: inline-block; margin-top: 7px; padding: 4px 11px; border-radius: 99px; font-size: 13px; font-weight: 700; white-space: nowrap; }
-  .medaille.or { background: linear-gradient(135deg, #FBE7A1, #E9C45A); color: #5C4300; box-shadow: inset 0 0 0 1px #D4A93A; }
-  .medaille.argent { background: linear-gradient(135deg, #F1F3F5, #C9CFD6); color: #3B444D; box-shadow: inset 0 0 0 1px #AEB6BF; }
-  .medaille.bronze { background: linear-gradient(135deg, #F3D2B6, #D49A6A); color: #5A3112; box-shadow: inset 0 0 0 1px #BF8457; }
-  .annuel-carte .medaille { margin-top: 0; }
   .rang-bloc { background: rgba(255,255,255,.9); padding: 6px 8px; border-radius: 8px; }
   .rang-bloc .rang-grand { font-family: var(--titre); font-weight: 800; font-size: 30px; line-height: 1; }
   .rang-bloc .rang-sur { font-size: 14px; color: var(--encre-2); }
@@ -528,13 +522,8 @@
   @media (max-width: 420px) {
     .feuille { --marge: 30px; }
     .feuille .ligne { padding-left: calc(var(--marge) + 6px); padding-right: 8px; }
-    .f-notes { font-size: 13.5px; }
-    .f-entetes { font-size: 11px; }
     .m-l2 { font-size: 12.5px; gap: 6px; }
     .m-grp span { min-width: 34px; font-size: 12.5px; padding: 1px 3px; margin: 0 1px; }
-    .m-det span { margin-right: 4px; }
-    .m-det i { margin-right: 3px; }
-    .m-det span + i { margin-left: 2px; }
     .m-pts { font-size: 11.5px; }
     .f-bilan span { font-size: 11px; }
     .f-bilan b { font-size: 15.5px; }
@@ -637,20 +626,17 @@
   .espace-bloc { margin-top: 18px; }
   .espace-bloc > #resume-espace { margin: 0 14px; padding-bottom: 12px; }
   .espace-ko { flex-shrink: 0; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .manq-classe { margin: 0 0 10px; border: 1px solid var(--trait); border-radius: 12px; background: var(--feuille); overflow: hidden; }
+  .manq-classe { margin: 0 0 6px; border: 1px solid var(--trait); border-radius: 12px; background: var(--feuille); overflow: hidden; }
   .manq-classe > summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 8px 12px; list-style: none; background: #F7FAF8; }
   .manq-classe > summary::-webkit-details-marker { display: none; }
   .manq-classe > summary::before { content: "▸"; color: var(--encre-2); transition: transform .2s; }
   .manq-classe[open] > summary::before { transform: rotate(90deg); }
-  .manq-classe { margin-bottom: 6px; }
   .manq-classe > summary b { font-family: var(--titre); font-size: 15.5px; }
   .manq-classe .liste-ligne { margin: 0 14px; }
   .manq-classe .quoi small { display: block; }
   .lien-eleve { padding: 0; border: 0; background: none; color: var(--colline); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-align: left; }
   .espace-barre { height: 12px; border-radius: 99px; background: #E3EAE6; overflow: hidden; margin: 8px 0 6px; }
   .espace-barre span { display: block; height: 100%; min-width: 3px; border-radius: 99px; background: var(--colline-3); }
-  .espace-total { font-size: 15px; }
-  .espace-total b { font-family: var(--titre); font-size: 20px; color: var(--colline); }
   /* Recherche d'un élève */
   .resultats-recherche { margin: -4px 0 18px; }
   .resultats-recherche .compte { margin: 0 0 4px; font-size: 13px; color: var(--encre-2); }
@@ -703,9 +689,10 @@
   }
 
   /* ---------- Connexion lente, tactile, petits écrans ---------- */
-  .chargement-lent { text-align: center; padding: 0 20px; } .chargement-lent[hidden] { display: none; } .chargement-lent p { margin: 0 0 14px; }
-  .hors-connexion { position: sticky; top: 0; z-index: 60; padding: 10px 16px; text-align: center; font-size: 14px; font-weight: 700; color: #fff; background: var(--echec); }
-  .hors-connexion[hidden] { display: none; }
+  .chargement-lent { text-align: center; padding: 0 20px; } .chargement-lent p { margin: 0 0 14px; }
+  /* En bas de l'écran : il ne cache ni la barre du haut ni le bouton Menu */
+  .hors-connexion { position: fixed; inset: auto 0 0; z-index: 35; padding: 10px 16px calc(10px + var(--bas)); text-align: center; font-size: 14px; font-weight: 700; color: #fff; background: var(--echec); }
+  body:has(> .hors-connexion:not([hidden])) { padding-bottom: calc(84px + var(--bas)); }
   .tableau-scroll:focus-visible { outline-offset: -2px; }
   @media (pointer: coarse), (max-width: 599px) {
     .btn.petit, .btn.mini, .btn.btn-ico { min-height: 42px; min-width: 42px; }
@@ -713,18 +700,23 @@
     .mdp .voir { height: 40px; top: 3px; }
     .pied-legal-app a { display: inline-block; padding: 12px 8px; }
   }
-  /* Bulletin sur petit téléphone : notes et points sur la même ligne */
-  @media (max-width: 400px) {
+  /* Bulletin sur téléphone : notes et points sur la même ligne */
+  @media (max-width: 430px) {
     .feuille .ligne.m-l2 { column-gap: 5px; }
     .m-grp { gap: 1px; } .m-grp span { min-width: 29px; padding-left: 2px; padding-right: 2px; }
     .m-grp .lbl-int, .m-grp .lbl-dev { padding: 2px 4px; margin-right: 1px; }
   }
-  @media print { .hors-connexion { display: none; } }
+  @media (max-width: 400px) {
+    .feuille .ligne.m-l2 { column-gap: 3px; }
+    .m-grp { gap: 2px; } .m-grp span { min-width: 24px; padding: 1px; margin: 0; font-size: 12px; } .m-pts { font-size: 11px; }
+    .m-grp .lbl-int, .m-grp .lbl-dev { padding: 2px 3px; font-size: 10.5px; }
+  }
+  @media print { .hors-connexion, body::before { display: none; } body { padding: 0 !important; } }
 
   /* ---------- Enseignants, annonces, notifications, évolution ---------- */
   body[data-role="prof"] .nav-item[data-tab]:not([data-tab="notes"]):not([data-tab="infos"]), body:not([data-role="prof"]) .nav-item[data-tab="infos"] { display: none; }
   textarea { width: 100%; min-height: 110px; padding: 11px 13px; border: 1px solid var(--trait); border-radius: 10px; background: var(--feuille); font: inherit; font-size: 16px; color: inherit; resize: vertical; }
-  .prof-info { margin: 0 0 14px; }
+  .prof-info, #an-discipline { margin: 0 0 14px; }
   .cases { border: 0; margin: 0 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
   .cases legend { font-weight: 700; font-size: 13.5px; margin-bottom: 8px; }
   .case { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 14px; border: 1px solid var(--trait); border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; }
@@ -734,23 +726,23 @@
   .aff-classe b { min-width: 74px; }
   button.puce-succ { min-height: 34px; cursor: pointer; font-family: inherit; }
   .rang-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
-  .liste-ligne .quoi small + small { display: block; }
+  .liste-ligne .quoi small + small, #p-liste .quoi small { display: block; }
   #panel-profs h3, #panel-annonces h3 { margin: 24px 0 10px; font-size: 18px; } #panel-profs #p-titre { margin-top: 0; }
-  .pastille { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 99px; background: var(--echec); color: #fff; font-size: 12px; line-height: 20px; text-align: center; font-weight: 700; } .pastille[hidden] { display: none; }
+  .pastille { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 99px; background: var(--echec); color: #fff; font-size: 12px; line-height: 20px; text-align: center; font-weight: 700; }
   .annonce { padding: 14px 0; border-bottom: 1px solid var(--trait); } .annonce:last-child { border-bottom: 0; }
   .annonce.perso { padding: 14px; margin: 10px 0; border: 1px solid #E8C9A0; border-radius: 12px; background: #FFF8EC; }
   .an-tete { display: flex; gap: 12px; align-items: flex-start; } .an-tete > div { flex: 1; min-width: 0; } .an-ico { font-size: 24px; line-height: 1.2; }
   .annonce h3 { margin: 0 !important; font-size: 17px !important; overflow-wrap: anywhere; } .annonce small { color: var(--encre-2); font-size: 13px; } .annonce p { margin: 8px 0 0; white-space: pre-line; overflow-wrap: anywhere; }
   .puce-neuf { display: inline-block; padding: 1px 8px; border-radius: 99px; background: var(--colline-pale); color: var(--colline); font: 700 12px/1.6 var(--texte); vertical-align: 2px; }
-  .dlg-notif { text-align: center; } .dlg-notif h2 { margin: 8px 0; } .dlg-notif p { margin: 0 0 16px; } .dlg-notif small { display: block; margin-top: 8px; color: var(--encre-2); font-size: 13.5px; } .notif-ico { font-size: 38px; line-height: 1.1; }
-  .dlg-notif .notif-actions { display: grid; gap: 10px; margin-top: 12px; } .notif-ok { margin: 0 0 14px; font-size: 13.5px; color: var(--encre-2); }
-  .notif-ok .lien { background: none; border: 0; padding: 8px 4px; color: var(--colline-2); font-weight: 700; text-decoration: underline; cursor: pointer; }
+  .dlg-notif { text-align: center; } .dlg-notif h2 { margin: 8px 0; } .dlg-notif p { margin: 0 0 16px; } .notif-ico { font-size: 38px; line-height: 1.1; }
+  .dlg-notif .notif-actions { display: grid; gap: 10px; margin-top: 12px; } .notif-ok { margin: 4px 0 12px; font-size: 13.5px; color: var(--encre-2); }
+  .notif-ok .lien { background: none; border: 0; padding: 8px 4px 8px 0; color: var(--colline-2); font-weight: 700; text-decoration: underline; cursor: pointer; }
   .eleve-onglets { margin-bottom: 16px; }
   .v-evolution, .v-annonces { display: none; }
   @media screen { #vue-eleve[data-evue="evolution"] .v-evolution, #vue-eleve[data-evue="annonces"] .v-annonces { display: block; } #vue-eleve:not([data-evue="bulletin"]) .v-bulletin { display: none; } }
   @media print { .hors-impression { display: none !important; } }
   .mention { text-align: center; background: #fff; padding: 2px 8px; border-radius: 8px; } .mention small { display: block; font-size: 13px; color: var(--encre-2); } .mention b { font-family: var(--titre); font-size: 21px; line-height: 1.2; white-space: nowrap; }
-  .evo-choix { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: flex-end; margin: 14px 0 6px; } .evo-choix .champ { margin: 0; min-width: 180px; } .evo-choix[hidden] { display: none; }
+  .evo-choix { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: flex-end; margin: 14px 0 6px; } .evo-choix .champ { margin: 0; min-width: 180px; }
   .evo-cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 14px 0 20px; }
   .evo-carte { padding: 12px 14px; border: 1px solid var(--trait); border-radius: 12px; } .evo-carte span, .evo-carte small { display: block; font-size: 13px; color: var(--encre-2); } .evo-carte b { font-family: var(--titre); font-size: 25px; } .evo-carte b.mot { font-size: 17px; line-height: 1.5; }
   #evo-zone h3 { font-size: 17px; margin: 0 0 8px; }
@@ -758,10 +750,24 @@
   .evo-graphe .grille-y { stroke: #E3EAE6; } .evo-graphe .seuil { stroke: var(--encre-2); stroke-dasharray: 4 4; } .evo-graphe .axe { stroke: var(--encre); stroke-width: 1.5; fill: none; } .evo-graphe .fleche { fill: var(--encre); }
   .evo-graphe .courbe { fill: none; stroke: #1F7A4D; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; } .evo-graphe .point circle:last-of-type { fill: #1F7A4D; stroke: #fff; stroke-width: 2; }
   .evo-graphe .point { cursor: pointer; outline: none; } .evo-graphe .point:focus-visible circle:last-of-type { stroke: var(--encre); } .evo-graphe .point text { fill: var(--encre); font-weight: 700; paint-order: stroke; stroke: #fff; stroke-width: 4px; }
-  .evo-bulle { position: fixed; z-index: 70; max-width: calc(100vw - 16px); padding: 7px 11px; border-radius: 8px; background: var(--encre); color: #fff; font-size: 13.5px; pointer-events: none; } .evo-bulle[hidden] { display: none; }
+  .evo-bulle { position: fixed; z-index: 70; max-width: calc(100vw - 16px); padding: 7px 11px; border-radius: 8px; background: var(--encre); color: #fff; font-size: 13.5px; pointer-events: none; }
   @media (max-width: 480px) {
     .eleve-onglets { display: flex; } .eleve-onglets button { flex: 1; padding: 0 6px; font-size: 13.5px; position: relative; } .eleve-onglets .pastille { position: absolute; top: -7px; right: -3px; } .evo-choix .segment { display: flex; width: 100%; } .evo-choix .champ { flex: 1 1 0; min-width: 0; } .evo-choix select { width: 100%; } .evo-choix .segment button { flex: 1; padding: 0 4px; font-size: 13.5px; }
-    .evo-cartes { grid-template-columns: 1fr 1fr; } .f-verdict { flex-wrap: wrap; height: auto !important; }
+    table.tableau th, table.tableau td { padding-left: 6px; padding-right: 6px; } table.tableau td.rang { width: 58px; }
+    .evo-cartes { grid-template-columns: 1fr 1fr; } .evo-carte:last-child:nth-child(odd) { grid-column: 1 / -1; } .f-verdict { flex-wrap: wrap; height: auto !important; }
+  }
+  @media (max-width: 899px) { .ciel .sous-nom { max-width: calc(100% - 118px); } }   /* place du logo */
+  @media (max-width: 400px) {
+    .barre-int { gap: 8px; padding-left: calc(12px + var(--gauche)); padding-right: calc(12px + var(--droite)); } .barre #btn-mdp { margin-right: 0; } .barre .ecole > span { font-size: 12px; }
+  }
+  @media (max-width: 350px) {
+    body[data-role="eleve"] .barre .ecole > span { display: none; } .barre .sceau { width: 36px; height: 36px; }
+    .resume-cartes { grid-template-columns: 1fr 1fr; }
+    table.tableau.compact th, table.tableau.compact td { padding-left: 2px; padding-right: 2px; } .compact .btn.petit { padding: 0 8px; font-size: 12.5px; }
+    .vb-barre { gap: 6px; } .vb-nav { gap: 4px; } .vb-position { min-width: 38px; }
+    .m-l1 { font-size: 14px; } .m-l1 .coef { margin-left: 5px; font-size: 11.5px; } .m-nom { white-space: nowrap; }
+    .eleve-choix .segment button { padding: 0 9px; } .eleve-onglets button { font-size: 12px; padding: 0 2px; }
+    .evo-choix select { padding-left: 9px; padding-right: 26px; background-position: right 9px center; }
   }
 </style>
 </head>
@@ -802,7 +808,7 @@
 <!-- Connexion -->
 <div id="ecran-login" class="ecran">
   <div class="login">
-    <div class="ciel">
+    <header class="ciel">
       <div class="identite">
         <p class="eyebrow">Portail des résultats scolaires</p>
         <p class="nom-ecole">Complexe Moderne des Collines</p>
@@ -819,14 +825,14 @@
         <svg class="c2" viewBox="0 0 600 120" preserveAspectRatio="none"><path d="M0,86 C80,64 150,98 240,80 C320,64 360,90 440,84 C510,78 560,92 600,86 L600,120 L0,120 Z" fill="#4F8E6D"/></svg>
         <svg class="c3" viewBox="0 0 600 120" preserveAspectRatio="none"><path d="M0,108 C110,96 200,112 300,104 C400,96 500,110 600,102 L600,120 L0,120 Z" fill="#F3F6F4"/></svg>
       </div>
-    </div>
-    <div class="login-zone" role="main">
+    </header>
+    <main class="login-zone">
       <form class="login-carte" id="form-login" novalidate>
         <h1>👋 Page de Connexion</h1>
         <p class="aide">Parents et élèves : utilisez les identifiants remis sur papier par l'établissement.</p>
         <div class="champ">
           <label for="l-email">Adresse e-mail</label>
-          <input type="email" id="l-email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" required />
+          <input type="email" id="l-email" autocomplete="username" inputmode="email" spellcheck="false" required />
         </div>
         <div class="champ">
           <label for="l-password">Mot de passe</label>
@@ -843,10 +849,10 @@
         </div>
         <details class="aide-install" id="installer-android" hidden><summary>📲 Installer l'application</summary><p>Dans Chrome : menu <b>⋮</b> → <b>« Installer l'application »</b> (choisissez « Installer », pas « Créer un raccourci »).</p></details>
         <details class="aide-install" id="installer-ios" hidden><summary>📲 Installer l'application</summary><p>Dans Safari : <b>Partager</b> <span aria-hidden="true">⎋</span> → <b>« Sur l'écran d'accueil »</b>.</p></details>
-        <p class="pied">🔒 Vous restez connecté sur cet appareil. S'il est partagé, touchez « Déconnexion » après usage.<br>Aucun e-mail reçu ? Adressez-vous au secrétariat du CMC.</p>
+        <p class="pied">🔒 Vous restez connecté sur cet appareil. S'il est partagé, touchez «&nbsp;Déconnexion&nbsp;» après usage.<br>Aucun e-mail reçu&nbsp;? Adressez-vous au secrétariat du CMC.</p>
         <p class="pied pied-legal"><a href="confidentialite.html">Confidentialité et conditions d'utilisation</a></p>
       </form>
-    </div>
+    </main>
   </div>
 </div>
 
@@ -940,7 +946,7 @@
           <div class="champ"><label for="e-nom">Nom complet</label><input type="text" id="e-nom" autocomplete="off" /></div>
           <div class="champ"><label for="e-sexe">Sexe</label><select id="e-sexe"><option value="">Choisir le sexe</option><option value="M">Masculin (M)</option><option value="F">Féminin (F)</option></select></div>
           <div class="champ"><label for="e-classe">Classe</label><select id="e-classe"></select></div>
-          <div class="champ"><label for="e-email">E-mail (identifiant de connexion)</label><input type="email" id="e-email" autocomplete="off" autocapitalize="none" spellcheck="false" /></div>
+          <div class="champ"><label for="e-email">E-mail (identifiant de connexion)</label><input type="email" id="e-email" autocomplete="off" spellcheck="false" /></div>
           <div class="champ"><label for="e-password">Mot de passe (8 caractères minimum, avec lettres et chiffres)</label><div class="mdp"><input type="text" id="e-password" autocomplete="off" spellcheck="false" /><button type="button" class="voir" data-generer="e-password" title="Générer un mot de passe aléatoire">Générer</button></div></div>
         </div>
         <button class="btn" id="btn-create-eleve" type="button">Créer le compte</button>
@@ -1035,7 +1041,7 @@
         <p class="intro">Un administrateur peut tout faire : réservez ce compte au personnel de confiance.</p>
         <div class="grille-form deux">
           <div class="champ"><label for="a-nom">Nom complet</label><input type="text" id="a-nom" autocomplete="off" /></div>
-          <div class="champ"><label for="a-email">E-mail</label><input type="email" id="a-email" autocomplete="off" autocapitalize="none" spellcheck="false" /></div>
+          <div class="champ"><label for="a-email">E-mail</label><input type="email" id="a-email" autocomplete="off" spellcheck="false" /></div>
           <div class="champ"><label for="a-password">Mot de passe (8 caractères minimum, avec lettres et chiffres)</label><div class="mdp"><input type="text" id="a-password" autocomplete="off" spellcheck="false" /><button type="button" class="voir" data-generer="a-password" title="Générer un mot de passe aléatoire">Générer</button></div></div>
         </div>
         <button class="btn" id="btn-create-admin" type="button">Créer le compte administrateur</button>
@@ -1047,7 +1053,7 @@
         <h3 id="p-titre">Nouvel enseignant</h3>
         <div class="grille-form deux" id="p-identite">
           <div class="champ"><label for="p-nom">Nom complet</label><input type="text" id="p-nom" autocomplete="off" /></div>
-          <div class="champ"><label for="p-email">E-mail (identifiant de connexion)</label><input type="email" id="p-email" autocomplete="off" autocapitalize="none" spellcheck="false" /></div>
+          <div class="champ"><label for="p-email">E-mail (identifiant de connexion)</label><input type="email" id="p-email" autocomplete="off" spellcheck="false" /></div>
           <div class="champ"><label for="p-password">Mot de passe (8 caractères minimum, avec lettres et chiffres)</label><div class="mdp"><input type="text" id="p-password" autocomplete="off" spellcheck="false" /><button type="button" class="voir" data-generer="p-password" title="Générer un mot de passe aléatoire">Générer</button></div></div>
         </div>
         <div class="champ"><label for="p-matiere">Matière à confier</label><select id="p-matiere"></select></div>
@@ -1164,7 +1170,7 @@
       <div class="champ"><label for="m-actuel">Mot de passe actuel</label><input type="password" id="m-actuel" autocomplete="current-password" required /></div>
       <div class="champ"><label for="m-nouveau">Nouveau mot de passe (8 caractères minimum, avec lettres et chiffres)</label><input type="password" id="m-nouveau" autocomplete="new-password" required /></div>
       <div class="champ"><label for="m-confirme">Confirmer le nouveau mot de passe</label><input type="password" id="m-confirme" autocomplete="new-password" required /></div>
-      <p class="aide-dlg">⚠️ Notez-le bien. En cas d'oubli, utilisez « Mot de passe oublié ? » sur la page de connexion : un lien sera envoyé à votre adresse e-mail.</p>
+      <p class="aide-dlg">⚠️ Notez-le bien. En cas d'oubli, utilisez «&nbsp;Mot de passe oublié&nbsp;?&nbsp;» sur la page de connexion&nbsp;: un lien sera envoyé à votre adresse e-mail.</p>
       <div class="statut" id="status-mdp" role="alert"></div>
       <div class="dlg-actions">
         <button class="btn contour" type="button" id="btn-mdp-annuler">Annuler</button>
@@ -1185,7 +1191,7 @@
   } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
   import {
     getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, deleteField, getDoc, getDocs,
-    onSnapshot, query, where, Timestamp, arrayUnion, arrayRemove, getCountFromServer, serverTimestamp
+    onSnapshot, query, where, Timestamp, arrayUnion, arrayRemove, getCountFromServer, serverTimestamp, runTransaction
   } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -1207,8 +1213,6 @@
   } catch (e) { console.error("App Check :", e); }
   const auth = getAuth(app);
   auth.languageCode = "fr";   // e-mails Firebase (réinitialisation du mot de passe) en français
-  // Connexion gardée seulement pour l'onglet ouvert : fermer l'onglet ou le navigateur déconnecte.
-  // (Une session déjà ouverte avant cette version est aussi basculée dans ce mode.)
   // Le compte reste connecté sur l'appareil, même application fermée, jusqu'au clic sur « Déconnexion »
   const persistancePrete = setPersistence(auth, indexedDBLocalPersistence).catch(() => setPersistence(auth, browserLocalPersistence)).catch((e) => console.error("Persistance de session :", e));
   const db = getFirestore(app);
@@ -1237,7 +1241,6 @@
   };
   const EVALS = ["interro1","interro2","interro3","devoir1","devoir2"];
   const EVAL_LABELS = { interro1:"Interro 1", interro2:"Interro 2", interro3:"Interro 3", devoir1:"Devoir 1", devoir2:"Devoir 2" };
-  const EVAL_COURT = { interro1:"Int. 1", interro2:"Int. 2", interro3:"Int. 3", devoir1:"Dev. 1", devoir2:"Dev. 2" };
   const ORDRE_CLASSES = Object.keys(BAREME);
 
   // ================= Outils =================
@@ -1491,6 +1494,11 @@
         if (avant !== ANNEE_SCOLAIRE && session && session.profil.role === "admin") {
           etatClotures = {}; resumeCharge = false; arreterClotures(); arreterManquantes();
           if (resumeActif()) chargerResume(); else ecouterClotures();
+          // La grille ouverte affichait l'année d'avant : elle est relue, pour ne jamais écrire ces notes dans la nouvelle année
+          const perdues = grilleModifiee;
+          chargerGrille();
+          if (perdues) showStatus("status-note", "L'année scolaire est passée à " + ANNEE_SCOLAIRE + " : les notes qui n'étaient pas enregistrées ont été abandonnées.", false);
+          synchroniserAdmin();
         }
       }, (err) => {
         console.error("Lecture de l'année active impossible :", err);
@@ -1607,7 +1615,7 @@
   // Le message est le même que l'adresse existe ou non (on ne révèle pas quelles adresses sont inscrites).
   $("btn-oubli").addEventListener("click", () => {
     const email = $("l-email").value.trim();
-    if (!email) { showStatus("status-login", "Saisissez d'abord votre adresse e-mail ci-dessus, puis cliquez sur « Mot de passe oublié ? ».", false); $("l-email").focus(); return; }
+    if (!email) { showStatus("status-login", "Saisissez d'abord votre adresse e-mail ci-dessus, puis cliquez sur «\u00A0Mot de passe oublié\u00A0?\u00A0».", false); $("l-email").focus(); return; }
     const erreur = verifierEmail(email);
     if (erreur) { showStatus("status-login", erreur, false); $("l-email").focus(); return; }
     occupe($("btn-oubli"), async () => {
@@ -1630,9 +1638,6 @@
       catch (e) { showStatus("status-login", messageErreur(e), false); }
     });
   });
-  // On coupe les écoutes en direct AVANT de se déconnecter (sinon Firebase les refuse une fois déconnecté)
-  // Déconnexion : la page est rechargée pour repartir de zéro (écran de connexion puis première page,
-  // et aucune donnée de la personne précédente ne reste en mémoire)
   // ---- Changer son mot de passe (élève, parent ou administrateur) ----
   const dlgMdp = $("dlg-mdp");
   function fermerMdp() { $("form-mdp").reset(); cacherStatus("status-mdp"); dlgMdp.close(); }
@@ -1663,6 +1668,8 @@
     } finally { btn.disabled = false; }
   });
 
+  // ---- Déconnexion : la page est rechargée pour repartir de zéro (aucune donnée de la personne précédente ne reste
+  // en mémoire). On coupe les écoutes en direct AVANT, sinon Firebase les refuse une fois déconnecté. ----
   $("btn-erreur-deconnexion").addEventListener("click", () => $("btn-deconnexion").click());
   $("btn-deconnexion").addEventListener("click", () => {
     if (!abandonnerSaisie()) return;
@@ -1758,10 +1765,19 @@
   remplirSelect($("e-classe"), ORDRE_CLASSES, "Choisir une classe");
   remplirSelect($("ar-classe"), ORDRE_CLASSES, null);
 
+  // ---- Bouton « Retour » d'Android (ou touche Échap) : il ferme ce qui est ouvert par-dessus la page, au lieu de quitter le portail ----
+  let retour = null;
+  function surRetour(fermer) {   // null : plus rien à fermer. Navigateur sans CloseWatcher : « Retour » agit comme d'habitude
+    if (retour) retour.destroy();
+    retour = fermer && window.CloseWatcher ? new CloseWatcher() : null;
+    if (retour) retour.onclose = fermer;
+  }
+
   // ---- Menu de l'administration sur téléphone ----
   const menuAdmin = $("menu-admin");
   function basculerMenu(ouvrir) {
     const avant = document.body.classList.contains("menu-ouvert");
+    if (ouvrir !== avant) surRetour(ouvrir ? () => basculerMenu(false) : null);
     document.body.classList.toggle("menu-ouvert", ouvrir);
     $("btn-menu").setAttribute("aria-expanded", String(ouvrir));
     if (ouvrir) menuAdmin.querySelector(".nav-item[aria-current]").focus({ preventScroll: true });
@@ -2257,10 +2273,10 @@
       espaceAffiche = true;
       $("resume-espace-total").textContent = "≈ " + taille(total) + " / 1 Go";
       zone.innerHTML = "<div class='espace-barre' role='img' aria-label='" + fmt(pct, 1) + " % utilisés'><span style='width:" + Math.min(100, pct) + "%'></span></div>" +
-        "<p class='ar-aide' style='margin:0 0 4px'>Environ " + taille(total) + " sur 1 Go gratuit (" + (pct < 0.1 ? "moins de 0,1" : fmt(pct, 1)) + " %). <b>Il reste environ " + taille(Math.max(0, STOCKAGE_GRATUIT_KO - total)) + "</b>.</p>" +
+        "<p class='ar-aide' style='margin:0 0 4px'>Environ " + taille(total) + " sur 1 Go gratuit (" + (pct < 0.1 ? "moins de 0,1" : fmt(pct, 1)) + "&nbsp;%). <b>Il reste environ " + taille(Math.max(0, STOCKAGE_GRATUIT_KO - total)) + "</b>.</p>" +
         types.map(([, lib, detail], i) => "<div class='liste-ligne'><div class='quoi'><b>" + lib + "</b><small>" + detail + " · " +
           nombres[i].toLocaleString("fr-FR") + " document" + (nombres[i] > 1 ? "s" : "") + "</small></div><span class='espace-ko'>≈ " + taille(ko[i]) + "</span></div>").join("") +
-        "<p class='ar-aide' style='margin:8px 0 0'>Estimation : nombre réel de documents × taille moyenne mesurée (valeur exacte : console Google Cloud). Mis à jour à " + new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) + ", puis chaque minute.</p>";
+        "<p class='ar-aide' style='margin:8px 0 0'>Estimation&nbsp;: nombre réel de documents × taille moyenne mesurée (valeur exacte&nbsp;: console Google Cloud). Mis à jour à " + new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) + ", puis chaque minute.</p>";
     } catch (e) {
       console.error("Espace utilisé :", e);
       if (jeton === jetonResume && !espaceAffiche) { zone.innerHTML = "<div class='alerte'>Estimation indisponible pour le moment : " + esc(messageErreur(e)) + "</div>"; $("resume-espace-total").textContent = "indisponible"; }
@@ -2326,7 +2342,7 @@
           incomplets.map((x) => ligne(x.el, "Sans note : " + x.vides.join(", "))).join("") + "</details>";
       });
       if (completes.length) html += "<p class='info'>✅ Toutes les matières ont au moins une note : " + esc(completes.join(", ")) + ".</p>";
-      if (terminees.length) html += "<p class='info'>🎓 Année terminée (2nd semestre clôturé) : " + esc(terminees.join(", ")) + ".</p>";
+      if (terminees.length) html += "<p class='info'>🎓 Année terminée (2nd semestre clôturé)&nbsp;: " + esc(terminees.join(", ")) + ".</p>";
       zone.innerHTML = html || "<div class='vide'>📭 Aucun élève actif pour l'instant.</div>";
       zone.querySelectorAll("[data-saisir]").forEach((b) => b.addEventListener("click", () => ouvrirSaisie(b.dataset.classe, b.dataset.saisir, parseInt(b.dataset.versSem))));
     } catch (e) { zone.innerHTML = "<div class='alerte'>" + esc(messageErreur(e)) + "</div>"; }
@@ -2401,14 +2417,16 @@
     const jeton = ++jetonGrille;
     grilleModifiee = false;
     $("btn-save-grille").disabled = true;
-    const refusS2 = "<div class='alerte'>🔒 <b>Accès refusé.</b> Le 1er semestre de " + esc(classe) + " n'est pas encore clôturé : la saisie du 2nd semestre s'ouvrira après sa clôture" + (estProf() ? " par l'administration" : " (menu « Clôturer un semestre »)") + ".</div>";
+    const refusS2 = "<div class='alerte'>🔒 <b>Accès refusé.</b> Le 1er semestre de " + esc(classe) + " n'est pas encore clôturé : la saisie du 2nd semestre s'ouvrira après sa clôture" + (estProf() ? " par l'administration" : " (menu «&nbsp;Clôturer un semestre&nbsp;»)") + ".</div>";
     if (!classe) { container.innerHTML = ""; return; }
     if (!eleveSelectionne) {
       // Refus immédiat dès le clic sur « 2nd semestre », même avant d'avoir choisi un élève
       container.innerHTML = "";
       if (semestreActif === 2) {
-        const st = await lireStats(doc(db, "statistiques_classe", idStats(classe, 1)));
-        if (jeton === jetonGrille && !st.exists()) container.innerHTML = refusS2;
+        try {
+          const st = await lireStats(doc(db, "statistiques_classe", idStats(classe, 1)));
+          if (jeton === jetonGrille && !st.exists()) container.innerHTML = refusS2;
+        } catch (e) { if (jeton === jetonGrille) container.innerHTML = "<div class='alerte'>" + esc(messageErreur(e)) + "</div>"; }
       }
       return;
     }
@@ -2628,58 +2646,71 @@
     try {
       if (semestreCloture === 1) await cloturerS1(classe, bareme, eleves, confirmer);
       else await cloturerS2(classe, bareme, eleves, confirmer);
-    } catch (e) { console.error(e); showStatus("status-cloture", messageErreur(e) + " La clôture a été interrompue : relancez-la, les élèves déjà traités seront conservés.", false); }
+    } catch (e) { console.error(e); showStatus("status-cloture", messageErreur(e) + " La clôture n'a pas abouti : relancez-la.", false); }
   }).then(() => afficherEtatCloture()));
 
-  // Un enseignant a pu enregistrer des notes pendant la confirmation : la clôture ne doit jamais verrouiller
-  // une note qui n'est pas comptée dans la moyenne. On relit tout ; au moindre changement, on recommence.
-  async function notesInchangees(lignes, sem) {
+  // Bulletins des élèves pour ces semestres : [{ el, d1, d2 }], null pour un élève sans bulletin
+  const lireSemestres = (eleves, semestres) => Promise.all(eleves.map(async (el) => {
+    const ligne = { el };
+    await Promise.all(semestres.map(async (sem) => { const s = await getDoc(doc(db, "bulletins", idBulletin(el.uid, sem))); ligne["d" + sem] = s.exists() ? s.data() : null; }));
+    return ligne;
+  }));
+
+  // Tout est publié d'un seul coup : si la connexion coupe, rien n'est clôturé à moitié. Et seulement si aucune note n'a
+  // changé depuis le calcul (un enseignant a pu en enregistrer pendant la confirmation) : la clôture ne doit jamais
+  // verrouiller une note qui n'est pas comptée dans la moyenne.
+  async function publierCloture(lignes, semestres, bulletins, stats) {   // bulletins et stats : [référence, données, options]
     const empreinte = (d) => d ? JSON.stringify([d.cloture === true, d.maj_le && d.maj_le.toMillis ? d.maj_le.toMillis() : 0, Object.keys(d.notes || {}).sort().map((m) => [m, Object.entries(d.notes[m]).sort()])]) : "";
-    const snaps = await Promise.all(lignes.map((l) => getDoc(doc(db, "bulletins", idBulletin(l.el.uid, sem)))));
-    if (snaps.every((x, i) => empreinte(x.exists() ? x.data() : null) === empreinte(sem === 2 ? lignes[i].d2 : "data" in lignes[i] ? lignes[i].data : lignes[i].d1))) return true;
-    showStatus("status-cloture", "Des notes viennent d'être enregistrées par un enseignant. Rien n'a été clôturé : relancez la clôture pour les prendre en compte.", false);
-    return false;
+    let inchangees = false;
+    try {
+      await runTransaction(db, async (tx) => {
+        const pareils = await Promise.all(lignes.flatMap((l) => semestres.map(async (sem) => {
+          const s = await tx.get(doc(db, "bulletins", idBulletin(l.el.uid, sem)));
+          return empreinte(s.exists() ? s.data() : null) === empreinte(l["d" + sem]);
+        })));
+        inchangees = pareils.every(Boolean);
+        if (inchangees) bulletins.concat(stats).forEach(([ref, donnees, options]) => tx.set(ref, donnees, options || {}));
+      });
+    } catch (e) {
+      if (!inchangees || !["permission-denied", "invalid-argument"].includes(e.code)) throw e;
+      // Trop d'écritures pour un seul envoi : vingt par vingt, les classements en dernier (relancer reprend où ça s'est arrêté)
+      console.warn("Clôture en plusieurs envois :", e);
+      await parPaquets(bulletins.map((x) => () => setDoc(...x)), 20);
+      for (const x of stats) await setDoc(...x);
+    }
+    if (!inchangees) showStatus("status-cloture", "Des notes viennent d'être enregistrées par un enseignant. Rien n'a été clôturé : relancez la clôture pour les prendre en compte.", false);
+    return inchangees;
   }
 
   async function cloturerS1(classe, bareme, eleves, confirmer) {
     showStatus("status-cloture", "Lecture des notes…", true);
-    const lignes = [];
-    for (const el of eleves) {
-      const s = await getDoc(doc(db, "bulletins", idBulletin(el.uid, 1)));
-      lignes.push({ el, data: s.exists() ? s.data() : null });
-    }
+    const lignes = await lireSemestres(eleves, [1]);
     const statsExistantes = await lireStats(doc(db, "statistiques_classe", idStats(classe, 1)));
-    if (statsExistantes.exists() && lignes.every((l) => l.data && l.data.cloture === true)) {
+    if (statsExistantes.exists() && lignes.every((l) => l.d1 && l.d1.cloture === true)) {
       showStatus("status-cloture", "Le 1er semestre de " + classe + " est déjà clôturé.", false);
       $("recap-cloture").innerHTML = construireTableClassement("1er semestre, " + classe, statsExistantes.data(), false);
       return;
     }
     // Élèves venus d'une autre classe où leur 1er semestre est déjà clôturé : ils gardent ce résultat-là
     // et ne sont pas classés ici (comme un élève arrivé après la clôture).
-    const dejaAilleurs = lignes.filter((l) => clotureAilleurs(l.data, classe));
-    let liste = lignes.filter((l) => !clotureAilleurs(l.data, classe)).map((l) => {
-      const moy = moyenneGenerale((l.data && l.data.notes) || {}, bareme);
-      return { uid: l.el.uid, nom: l.el.nom, moyenne: moy, data: l.data };
+    const dejaAilleurs = lignes.filter((l) => clotureAilleurs(l.d1, classe));
+    let liste = lignes.filter((l) => !clotureAilleurs(l.d1, classe)).map((l) => {
+      const moy = moyenneGenerale((l.d1 && l.d1.notes) || {}, bareme);
+      return { uid: l.el.uid, nom: l.el.nom, moyenne: moy, d1: l.d1 };
     });
     liste = classerAvecEgalites(liste);
-    if (!confirmer(liste.filter((x) => x.moyenne === null).map((x) => x.nom), dejaAilleurs.map((l) => l.el.nom + " (" + l.data.classe + ")"))) return;
-    if (!await notesInchangees(lignes, 1)) return;
-    let n = 0;
-    for (const item of liste) {
-      n++;
-      showStatus("status-cloture", "Clôture en cours… " + n + " / " + liste.length, true);
-      // déjà verrouillé lors d'une clôture interrompue de cette classe
-      if (item.data && item.data.cloture === true) continue;
-      await setDoc(doc(db, "bulletins", idBulletin(item.uid, 1)), {
-        eleve_id: item.uid, classe, semestre: 1, annee_scolaire: ANNEE_SCOLAIRE,
-        notes: (item.data && item.data.notes) || {}, cloture: true, moyenne_generale: item.moyenne, rang: item.rang, effectif: liste.length
-      }, { merge: true });
-    }
+    if (!confirmer(liste.filter((x) => x.moyenne === null).map((x) => x.nom), dejaAilleurs.map((l) => l.el.nom + " (" + l.d1.classe + ")"))) return;
+    showStatus("status-cloture", "Clôture en cours…", true);
     const taux = tauxReussite(liste);
     const classement = liste.map((x) => avecSexe({ uid: x.uid, nom: x.nom, moyenne: x.moyenne, rang: x.rang }));
-    await setDoc(doc(db, "statistiques_classe", idStats(classe, 1)), {
+    // Un bulletin déjà verrouillé lors d'une clôture interrompue de cette classe n'est pas réécrit
+    const bulletins = liste.filter((item) => !(item.d1 && item.d1.cloture === true)).map((item) => [doc(db, "bulletins", idBulletin(item.uid, 1)), {
+      eleve_id: item.uid, classe, semestre: 1, annee_scolaire: ANNEE_SCOLAIRE,
+      notes: (item.d1 && item.d1.notes) || {}, cloture: true, moyenne_generale: item.moyenne, rang: item.rang, effectif: liste.length
+    }, { merge: true }]);
+    if (!await publierCloture(lignes, [1], bulletins, [[doc(db, "statistiques_classe", idStats(classe, 1)), {
       classe, semestre: 1, annee_scolaire: ANNEE_SCOLAIRE, taux_reussite: taux, classement, eleves_uids: liste.map((x) => x.uid), effectif: liste.length
-    });
+    }]])) return;
     $("recap-cloture").innerHTML = construireTableClassement("1er semestre, " + classe, { classement, taux_reussite: taux }, false);
     const suite = await annonceAuto("resultats_" + classe + "_" + ANNEE_SCOLAIRE + "_S1", { type: "resultats", cible: "classe", classe, titre: "Résultats du 1er semestre", texte: "Le bulletin et le classement du 1er semestre de " + classe + " sont disponibles dans le portail." });
     showStatus("status-cloture", "1er semestre clôturé pour " + classe + ". Le classement est visible par les familles." + suite, true);
@@ -2691,12 +2722,7 @@
     // de 1er semestre clôturé, et il ne doit pas bloquer toute la classe.
     const statsS1 = await lireStats(doc(db, "statistiques_classe", idStats(classe, 1)));
     if (!statsS1.exists()) { showStatus("status-cloture", "Clôturez d'abord le 1er semestre de " + classe + ".", false); return; }
-    const lignes = [];
-    for (const el of eleves) {
-      const s1 = await getDoc(doc(db, "bulletins", idBulletin(el.uid, 1)));
-      const s2 = await getDoc(doc(db, "bulletins", idBulletin(el.uid, 2)));
-      lignes.push({ el, d1: s1.exists() ? s1.data() : null, d2: s2.exists() ? s2.data() : null });
-    }
+    const lignes = await lireSemestres(eleves, [1, 2]);
     const statsAnnExistantes = await lireStats(doc(db, "statistiques_classe", idStatsAnnuel(classe)));
     if (statsAnnExistantes.exists() && lignes.every((l) => l.d2 && l.d2.cloture === true)) {
       showStatus("status-cloture", "Le 2nd semestre de " + classe + " est déjà clôturé.", false);
@@ -2714,17 +2740,15 @@
     });
     listeS2 = classerAvecEgalites(listeS2);
     if (!confirmer(listeS2.filter((x) => x.moyenne === null).map((x) => x.nom), dejaAilleurs.map((l) => l.el.nom + " (" + l.d2.classe + ")"))) return;
-    if (!await notesInchangees(lignes, 2) || !await notesInchangees(lignes, 1)) return;
+    showStatus("status-cloture", "Clôture en cours…", true);
     let listeAnnuel = [];
-    let n = 0;
-    for (const item of listeS2) {
-      n++;
-      showStatus("status-cloture", "Clôture en cours… " + n + " / " + listeS2.length, true);
+    const bulletins = [];
+    listeS2.forEach((item) => {
       if (!(item.d2 && item.d2.cloture === true)) {
-        await setDoc(doc(db, "bulletins", idBulletin(item.uid, 2)), {
+        bulletins.push([doc(db, "bulletins", idBulletin(item.uid, 2)), {
           eleve_id: item.uid, classe, semestre: 2, annee_scolaire: ANNEE_SCOLAIRE,
           notes: (item.d2 && item.d2.notes) || {}, cloture: true, moyenne_generale: item.moyenne, rang: item.rang, effectif: listeS2.length
-        });
+        }]);
       }
       // 1er semestre déjà clôturé (ici, ou dans l'ancienne classe de l'élève) : c'est sa moyenne officielle,
       // elle entre telle quelle dans la moyenne annuelle et le bulletin n'est pas réécrit.
@@ -2732,45 +2756,44 @@
       if (!(item.d1 && item.d1.cloture === true)) {
         // Arrivé après la clôture du 1er semestre : ses éventuelles notes du 1er semestre sont
         // verrouillées maintenant, hors classement (le classement publié du 1er semestre ne change pas).
-        const m = moyenneGenerale((item.d1 && item.d1.notes) || {}, bareme);
-        moyS1 = m;
+        moyS1 = moyenneGenerale((item.d1 && item.d1.notes) || {}, bareme);
         if (item.d1) {
-          await setDoc(doc(db, "bulletins", idBulletin(item.uid, 1)), {
+          bulletins.push([doc(db, "bulletins", idBulletin(item.uid, 1)), {
             eleve_id: item.uid, classe, semestre: 1, annee_scolaire: ANNEE_SCOLAIRE,
             notes: item.d1.notes || {}, cloture: true, moyenne_generale: moyS1, rang: null, hors_classement: true
-          }, { merge: true });
+          }, { merge: true }]);
         }
       }
       // Moyenne annuelle = (S1 + 2 × S2) / 3 ; sans aucune note au 1er semestre, celle du 2nd semestre
       let moyAnnuelle = null;
       if (item.moyenne !== null) moyAnnuelle = present(moyS1) ? (item.moyenne * 2 + moyS1) / 3 : item.moyenne;
       listeAnnuel.push({ uid: item.uid, nom: item.nom, moyenne: moyAnnuelle });
-    }
+    });
     listeAnnuel = classerAvecEgalites(listeAnnuel);
-    for (const item of listeAnnuel) {
-      await setDoc(doc(db, "bulletins", idBulletinAnnuel(item.uid)), {
-        eleve_id: item.uid, classe, annee_scolaire: ANNEE_SCOLAIRE,
-        moyenne_annuelle: item.moyenne, rang_annuel: item.rang, admis: estAdmis(item.moyenne), effectif: listeAnnuel.length
-      });
-    }
+    listeAnnuel.forEach((item) => bulletins.push([doc(db, "bulletins", idBulletinAnnuel(item.uid)), {
+      eleve_id: item.uid, classe, annee_scolaire: ANNEE_SCOLAIRE,
+      moyenne_annuelle: item.moyenne, rang_annuel: item.rang, admis: estAdmis(item.moyenne), effectif: listeAnnuel.length
+    }]));
     const tauxS2 = tauxReussite(listeS2);
     const tauxAnnuel = tauxReussite(listeAnnuel);
     const classementS2 = listeS2.map((x) => avecSexe({ uid: x.uid, nom: x.nom, moyenne: x.moyenne, rang: x.rang }));
     const classementAnnuel = listeAnnuel.map((x) => avecSexe({ uid: x.uid, nom: x.nom, moyenne: x.moyenne, rang: x.rang, admis: estAdmis(x.moyenne) }));
     const uids = listeS2.map((x) => x.uid);
-    await setDoc(doc(db, "statistiques_classe", idStats(classe, 2)), {
-      classe, semestre: 2, annee_scolaire: ANNEE_SCOLAIRE, taux_reussite: tauxS2, classement: classementS2, eleves_uids: uids, effectif: listeS2.length
-    });
-    await setDoc(doc(db, "statistiques_classe", idStatsAnnuel(classe)), {
-      classe, annee_scolaire: ANNEE_SCOLAIRE, taux_reussite: tauxAnnuel, classement: classementAnnuel, eleves_uids: uids, effectif: listeAnnuel.length
-    });
+    if (!await publierCloture(lignes, [1, 2], bulletins, [
+      [doc(db, "statistiques_classe", idStats(classe, 2)), {
+        classe, semestre: 2, annee_scolaire: ANNEE_SCOLAIRE, taux_reussite: tauxS2, classement: classementS2, eleves_uids: uids, effectif: listeS2.length
+      }],
+      [doc(db, "statistiques_classe", idStatsAnnuel(classe)), {
+        classe, annee_scolaire: ANNEE_SCOLAIRE, taux_reussite: tauxAnnuel, classement: classementAnnuel, eleves_uids: uids, effectif: listeAnnuel.length
+      }]
+    ])) return;
     $("recap-cloture").innerHTML = construireTableClassement("2nd semestre, " + classe, { classement: classementS2, taux_reussite: tauxS2 }, false) +
       construireTableClassement("Résultat annuel, " + classe, { classement: classementAnnuel, taux_reussite: tauxAnnuel }, true);
     const suite = await annonceAuto("resultats_" + classe + "_" + ANNEE_SCOLAIRE + "_ANNUEL", { type: "resultats", cible: "classe", classe, titre: "Résultats de fin d'année", texte: "Le bulletin du 2nd semestre et le résultat annuel de " + classe + " sont disponibles dans le portail." });
     showStatus("status-cloture", "2nd semestre et résultat annuel publiés pour " + classe + "." + suite, true);
   }
 
-  // ---- Passage à l'année suivante (fonctionnement inchangé, avec une protection en plus) ----
+  // ---- Passage à l'année suivante ----
   const DEPART = "__depart__";
   const estTerminale = (c) => /^Terminale/.test(c);
   // Le passage concerne toute l'école : un bloc par classe avec un résumé ; la liste des élèves est repliée
@@ -2786,19 +2809,26 @@
     // Seules comptent les classes où il reste des élèves à faire passer : après un passage interrompu,
     // les élèves déjà passés sont dans leur nouvelle classe, qui n'a pas forcément de résultat cette année.
     const aVerifier = classesAFairePasser();
-    const lus = await Promise.all(aVerifier.map((c) => lireStats(doc(db, "statistiques_classe", idStatsAnnuel(c)))));
-    if (jeton !== jetonPassage) return;
     const statsParClasse = {};
-    aVerifier.forEach((c, i) => { statsParClasse[c] = lus[i]; });
-    const manquantes = aVerifier.filter((c) => !statsParClasse[c].exists());
-    if (manquantes.length) {
+    let manquantes, s1;
+    try {
+      const lus = await Promise.all(aVerifier.map((c) => lireStats(doc(db, "statistiques_classe", idStatsAnnuel(c)))));
+      aVerifier.forEach((c, i) => { statsParClasse[c] = lus[i]; });
+      manquantes = aVerifier.filter((c) => !statsParClasse[c].exists());
       // Pour chaque classe en retard, on indique le semestre qui reste à clôturer
-      const s1 = await Promise.all(manquantes.map((c) => lireStats(doc(db, "statistiques_classe", idStats(c, 1)))));
+      s1 = await Promise.all(manquantes.map((c) => lireStats(doc(db, "statistiques_classe", idStats(c, 1)))));
+    } catch (e) {
       if (jeton !== jetonPassage) return;
+      $("passage-contenu").hidden = true; table.innerHTML = "";
+      etat.innerHTML = "<div class='alerte'>" + esc(messageErreur(e)) + "</div>";
+      return;
+    }
+    if (jeton !== jetonPassage) return;
+    if (manquantes.length) {
       $("passage-contenu").hidden = true;
       table.innerHTML = "";
       etat.innerHTML = "<div class='passage-verrou'><div class='verrou-ico'>🔒</div><div><b>Le passage à l'année supérieure n'est pas encore disponible.</b>" +
-        "<p>Les deux semestres doivent être clôturés dans <b>toutes les classes</b> (menu « Clôturer un semestre ») avant de passer à l'année suivante.</p>" +
+        "<p>Les deux semestres doivent être clôturés dans <b>toutes les classes</b> (menu «&nbsp;Clôturer un semestre&nbsp;») avant de passer à l'année suivante.</p>" +
         "<p class='verrou-avance'>Classes prêtes : " + (aVerifier.length - manquantes.length) + " / " + aVerifier.length + "</p>" +
         "<div class='succ-resume'>" + manquantes.map((c, i) => "<span class='puce-succ manque'>" + esc(c) + " : " + (s1[i].exists() ? "2nd semestre" : "1er et 2nd semestres") + " à clôturer</span>").join("") + "</div></div></div>";
       return;
@@ -2897,11 +2927,11 @@
     const attendue = incrementerAnnee(ANNEE_SCOLAIRE);
     if (nouvelleAnnee !== attendue) { showStatus("status-passage", "La nouvelle année doit être " + attendue + " (l'année qui suit " + ANNEE_SCOLAIRE + ").", false); return; }
     // Protection : on ne change pas l'année de toute l'école tant qu'une classe n'a pas son résultat annuel
-    const manquantes = [];
-    for (const c of classesAFairePasser()) {
-      const s = await lireStats(doc(db, "statistiques_classe", idStatsAnnuel(c)));
-      if (!s.exists()) manquantes.push(c);
-    }
+    let manquantes;
+    try {
+      const classes = classesAFairePasser(), lus = await Promise.all(classes.map((c) => lireStats(doc(db, "statistiques_classe", idStatsAnnuel(c)))));
+      manquantes = classes.filter((c, i) => !lus[i].exists());
+    } catch (e) { showStatus("status-passage", messageErreur(e) + " Rien n'a été modifié.", false); return; }
     if (manquantes.length) {
       showStatus("status-passage", "Passage impossible : l'année doit d'abord être clôturée dans toutes les classes. Classe(s) restante(s) : " + trierClasses(manquantes).join(", ") + ".", false);
       return;
@@ -2938,16 +2968,16 @@
   }));
 
   // ---- Archives & corbeille ----
+  function viderArchive() {
+    derniereArchiveConsultee = null; archiveBulletins = null;
+    $("ar-resultat").innerHTML = ""; $("ar-bulletins").hidden = true; $("btn-corbeille").style.display = "none";
+  }
   $("btn-voir-archives").addEventListener("click", (ev) => occupe(ev.currentTarget, async () => {
     const annee = $("ar-annee").value;
     const classe = $("ar-classe").value;
     const zone = $("ar-resultat");
-    const btnCorbeille = $("btn-corbeille");
-    btnCorbeille.style.display = "none";
     cacherStatus("status-archives");
-    derniereArchiveConsultee = null;
-    archiveBulletins = null;
-    $("ar-bulletins").hidden = true;
+    viderArchive();
     if (!annee || !classe) { showStatus("status-archives", "Choisissez l'année et la classe.", false); return; }
     try {
       if (await archiveEnCorbeille(classe, annee, zone)) return;
@@ -2956,6 +2986,7 @@
         lireStats(doc(db, "statistiques_classe", classe + "_" + annee + "_S2")),
         lireStats(doc(db, "statistiques_classe", classe + "_" + annee + "_ANNUEL"))
       ]);
+      if ($("ar-annee").value !== annee || $("ar-classe").value !== classe) return;   // choix changé pendant la lecture
       if (!s1.exists() && !s2.exists() && !an.exists()) { zone.innerHTML = "<div class='vide'>📭 Aucun résultat clôturé pour " + esc(classe) + " en " + esc(annee) + ".</div>"; return; }
       const uids = new Set();
       const chemins = [];   // documents qui existent vraiment (classements publiés et bulletins de ces classements)
@@ -2983,7 +3014,7 @@
         $("ar-bulletins").hidden = false;
       }
       // L'année en cours n'est jamais mise à la corbeille : ce sont les notes de l'année qui se déroule
-      if (uids.size > 0 && annee !== ANNEE_SCOLAIRE) { btnCorbeille.style.display = "inline-flex"; }
+      if (uids.size > 0 && annee !== ANNEE_SCOLAIRE) $("btn-corbeille").style.display = "inline-flex";
     } catch (e) { showStatus("status-archives", messageErreur(e), false); }
   }));
 
@@ -3201,7 +3232,11 @@
   const majLibelleExport = () => { $("export-classe-nom").textContent = $("ar-classe").value || "choisie"; };
   $("ar-classe").addEventListener("change", majLibelleExport);
   majLibelleExport();
-  ["ar-annee", "ar-classe"].forEach((id) => $(id).addEventListener("change", () => memoriserPage({ archives: { annee: $("ar-annee").value, classe: $("ar-classe").value, vu: false } })));
+  // Autre année ou autre classe : les résultats affichés, et leur bouton corbeille, ne correspondent plus au choix
+  ["ar-annee", "ar-classe"].forEach((id) => $(id).addEventListener("change", () => {
+    viderArchive(); cacherStatus("status-archives");
+    memoriserPage({ archives: { annee: $("ar-annee").value, classe: $("ar-classe").value, vu: false } });
+  }));
   $("btn-exporter").addEventListener("click", (ev) => exporterArchives(ev.currentTarget));
   function exporterArchives(bouton) { return occupe(bouton, async () => {
     const annee = $("ar-annee").value;
@@ -3331,8 +3366,7 @@
         await parPaquets(chemins.map((c) => () => updateDoc(doc(db, ...c.split("/")), { expire_le: dans20jours }).catch((e) => { if (!e || e.code !== "not-found") throw e; })), 20);
         await setDoc(doc(db, "corbeille", classe + "_" + annee), { classe, annee, expire_le: dans20jours, uids, chemins, mis_en_corbeille_le: new Date().toISOString() });
         showStatus("status-archives", "Archive mise à la corbeille. Suppression automatique le " + dans20jours.toDate().toLocaleDateString("fr-FR") + ".", true);
-        $("btn-corbeille").style.display = "none";
-        $("ar-resultat").innerHTML = ""; $("ar-bulletins").hidden = true; archiveBulletins = null; derniereArchiveConsultee = null;
+        viderArchive();
       } catch (e) { showStatus("status-archives", messageErreur(e), false); }
     });
   });
@@ -3377,10 +3411,12 @@
     $("btn-eleve-suiv").disabled = i >= liste.length - 1;
     $("vue-admin").classList.add("mode-bulletin");
     $("vue-bulletin-archive").hidden = false;
+    surRetour(fermerBulletinArchive);
     window.scrollTo(0, 0);
     afficherBulletinArchive();
   }
   function fermerBulletinArchive() {
+    surRetour(null);
     $("vue-admin").classList.remove("mode-bulletin");
     $("vue-bulletin-archive").hidden = true;
     $("ar-feuille").innerHTML = "";
@@ -3531,7 +3567,7 @@
   const affectationsDe = (p) => Object.fromEntries(Object.entries((p && p.affectations) || {}).filter(([c, l]) => BAREME[c] && Array.isArray(l) && l.length));
   const peutSaisir = (classe, mat) => !estProf() || (affectationsDe(session.profil)[classe] || []).includes(mat);
   const toutesMatieres = (classe) => matieresAcademiques(classe).concat("Conduite");
-  const texteAffectations = (aff) => trierClasses(Object.keys(aff)).map((c) => c + " (" + aff[c].join(", ") + ")").join(" ; ");
+  const texteAffectations = (aff) => trierClasses(Object.keys(aff)).map((c) => c + " (" + aff[c].join(", ") + ")").join("\u00A0; ");
 
   function demarrerProf() {
     const aff = affectationsDe(session.profil), classes = trierClasses(Object.keys(aff));
@@ -3551,7 +3587,7 @@
       grilleModifiee = false; location.reload();
     }, (e) => console.warn("Suivi du compte :", e));
     stopEleves = stopProfil;
-    if (!classes.length) return;
+    if (!classes.length) { restaurerPageAdmin(); return; }
     elevesParClasse = {};
     const recues = new Set(), stops = classes.map((c) => onSnapshot(
       query(collection(db, "utilisateurs"), where("role", "==", "eleve"), where("classe", "==", c), where("statut", "==", "actif")), (snap) => {
@@ -3664,19 +3700,24 @@
   const dateDe = (t) => t && t.toDate ? t.toDate() : null;
   const dateLongue = (d) => d ? d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) : "";
   const parDate = (a, b) => ((dateDe(b.cree_le) || Date.now()) - (dateDe(a.cree_le) || Date.now()));
-  const ciblesTexte = (a) => a.cible === "tous" ? "Toute l'école" : a.cible === "classe" ? a.classe : "Personnel" + (a.eleves_noms ? " : " + a.eleves_noms.join(", ") : "");
+  const ciblesTexte = (a) => a.cible === "tous" ? "Toute l'école" : a.cible === "classe" ? a.classe : "Personnel" + (a.eleves_noms ? "\u00A0: " + a.eleves_noms.join(", ") : "");
   const uidsActifs = (classe) => (classe ? elevesParClasse[classe] || [] : Object.values(elevesParClasse).flat()).map((el) => el.uid);
 
   async function publierAnnonce(id, a) {
     await setDoc(doc(db, "annonces", id), { annee_scolaire: ANNEE_SCOLAIRE, auteur: session.profil.nom || "", ...a, cree_le: serverTimestamp() });
-    return envoyerNotification(id, a.cible === "eleve" ? [] : uidsActifs(a.cible === "classe" ? a.classe : null));
+    return envoyerNotification(id, a.cible === "eleve" ? [] : uidsActifs(a.cible === "classe" ? a.classe : null), a.cible === "tous");
   }
   // La fonction api/notifier (Vercel) envoie aux téléphones abonnés ; l'annonce reste lisible dans le portail dans tous les cas
-  async function envoyerNotification(id, uids) {
+  async function envoyerNotification(id, uids, ecole) {
     try {
+      if (ecole) {   // toute l'école : aussi l'administration et les enseignants, sauf les comptes désactivés
+        const equipe = await Promise.all(["admin", "prof"].map((role) => getDocs(query(collection(db, "utilisateurs"), where("role", "==", role)))));
+        uids = uids.concat(equipe.flatMap((s) => s.docs.filter((d) => d.data().statut !== "inactif").map((d) => d.id)));
+      }
       const h = { "content-type": "application/json", authorization: "Bearer " + await auth.currentUser.getIdToken() };
       if (appCheck) h["x-firebase-appcheck"] = (await getToken(appCheck)).token;
-      const r = await fetch("api/notifier", { method: "POST", headers: h, body: JSON.stringify({ annonce: id, uids }), signal: AbortSignal.timeout(45000) });
+      const r = await fetch("api/notifier", { method: "POST", headers: h, body: JSON.stringify({ annonce: id, uids, complet: true }),
+        ...(AbortSignal.timeout ? { signal: AbortSignal.timeout(45000) } : {}) });   // absent des navigateurs d'avant 2022
       const j = await r.json();
       if (r.ok) return j.envoyes ? "📲 " + j.envoyes + " appareil" + (j.envoyes > 1 ? "s prévenus." : " prévenu.") : "Aucun appareil abonné aux notifications pour l'instant.";
       return j.erreur === "non-configure" ? "Les notifications ne sont pas encore configurées sur Vercel : l'annonce est visible dans le portail." : "L'annonce est visible, mais les notifications n'ont pas pu partir.";
@@ -3763,17 +3804,19 @@
     }
     if (p.role === "eleve") demandes.push([where("cible", "==", "eleve"), where("eleves_uids", "array-contains", uid)]);
     const recu = demandes.map(() => null);   // null : en attente ; false : refusé ; sinon liste d'annonces
+    let derniere = 0;   // date (celle du serveur, l'horloge du téléphone peut être fausse) de l'annonce la plus récente
     const afficherListe = () => {
       if (!session || session.uid !== uid || recu.includes(null)) return;
       const liste = recu.flatMap((x) => x || []).sort(parDate);
       let vu = 0; try { vu = Number(localStorage.getItem(cleLu)) || 0; } catch (e) {}
+      derniere = Math.max(0, ...liste.map((a) => dateDe(a.cree_le) ? dateDe(a.cree_le).getTime() : 0));
       const neuf = (a) => (dateDe(a.cree_le) || new Date()).getTime() > vu, n = liste.filter(neuf).length;
       zone.innerHTML = liste.length ? liste.map((a) => carteAnnonce(p.role === "eleve" ? { ...a, eleves_noms: null } : a, "", neuf(a))).join("")
         : recu.length && recu.every((x) => x === false) ? "<div class='alerte'>Les annonces n'ont pas pu être chargées. Vérifiez votre connexion, puis rechargez la page.</div>" : "<div class='vide'>📭 Aucune annonce pour l'instant.</div>";
       document.querySelectorAll("[data-non-lues]").forEach((b) => { b.textContent = n; b.hidden = !n; });
       if (estProf() ? $("panel-infos").classList.contains("actif") : $("vue-eleve").dataset.evue === "annonces") marquerLues();
     };
-    marquerLues = () => { try { localStorage.setItem(cleLu, String(Date.now())); } catch (e) {} document.querySelectorAll("[data-non-lues]").forEach((b) => { b.hidden = true; }); };
+    marquerLues = () => { try { if (derniere) localStorage.setItem(cleLu, String(derniere)); } catch (e) {} document.querySelectorAll("[data-non-lues]").forEach((b) => { b.hidden = true; }); };
     stopsLecteur = demandes.map((w, i) => onSnapshot(query(collection(db, "annonces"), where("annee_scolaire", "==", ANNEE_SCOLAIRE), ...w),
       (snap) => { recu[i] = snap.docs.map((d) => ({ id: d.id, ...d.data() })); afficherListe(); },
       (e) => { console.warn("Annonces :", e); recu[i] = false; afficherListe(); }));
@@ -3870,6 +3913,25 @@
     if (Notification.permission === "denied") refuse(); else proposer();
   }
 
+  // ================= Nouvelle version du site =================
+  // Les comptes restent connectés : l'application peut rester ouverte des jours. Au retour dans l'application, si le site
+  // a changé, la page se recharge seule sur le même écran, sauf si une saisie ou une opération est en cours.
+  let versionVerifiee = Date.now();
+  const contenuPage = (d) => { const s = d.querySelector("script[type=module]"), c = d.getElementById("styles"); return s && c ? s.textContent + c.textContent : ""; };
+  const saisieEnCours = () => grilleModifiee || !!document.querySelector("dialog[open], [aria-busy=true], .panneau-admin.actif .case input:checked") || !!($("e-sexe").value || $("e-classe").value) ||
+    Array.from(document.querySelectorAll("input:not([type=checkbox]), textarea")).some((c) => c.offsetParent && !c.closest(".grille") && c.value !== c.defaultValue);
+  async function verifierVersion() {
+    if (document.visibilityState !== "visible" || Date.now() - versionVerifiee < 10 * 60000 || navigator.onLine === false) return;
+    versionVerifiee = Date.now();
+    try {
+      const r = await fetch(location.pathname, { cache: "no-cache" });   // « non modifié » la plupart du temps : quelques octets
+      const neuve = r.ok ? contenuPage(new DOMParser().parseFromString(await r.text(), "text/html")) : "";
+      if (neuve && neuve !== contenuPage(document) && !saisieEnCours()) location.reload();
+    } catch (e) { /* réseau coupé : ce sera pour le prochain retour */ }
+  }
+  document.addEventListener("visibilitychange", verifierVersion);
+  window.addEventListener("online", verifierVersion);
+
   // ================= Vue élève : onglets et évolution =================
   function choisirVueEleve(v) {
     $("vue-eleve").dataset.evue = v;
@@ -3935,10 +3997,13 @@
     t += "<path class='axe' d='M" + g + " " + (h - 14) + "V" + X0 + "H" + (L - 6) + "'/><path class='fleche' d='M" + g + " " + (h - 20) + "l-4 8h8zM" + L + " " + X0 + "l-8 -4v8z'/>" +
       "<text class='titre-axe' x='" + (g + 10) + "' y='" + (h - 12) + "'>Note / 20</text>";
     if (pts.length > 1) t += "<polyline class='courbe' points='" + pts.map((q) => q.x.toFixed(1) + "," + y(q.v).toFixed(1)).join(" ") + "'/>";
-    pts.forEach((q) => {
+    pts.forEach((q, i) => {
+      // La note s'écrit au-dessus du point ; en dessous dans un creux où la courbe remonte assez vite pour la traverser
+      const voisins = [pts[i - 1], pts[i + 1]].filter(Boolean);
+      const dessous = q.v >= 2 && voisins.every((z) => z.v >= q.v) && voisins.some((z) => y(q.v) - y(z.v) > Math.abs(z.x - q.x) / 2);
       const cy = y(q.v).toFixed(1), bulle = esc(q.nom + " : " + fmt(q.v, 2) + " / 20");
       t += "<g class='point' tabindex='0' role='img' aria-label='" + bulle + "' data-bulle='" + bulle + "'><circle cx='" + q.x.toFixed(1) + "' cy='" + cy + "' r='" + (annee ? 13 : 20) + "' fill='transparent'/><circle cx='" + q.x.toFixed(1) + "' cy='" + cy + "' r='5.5'/>" +
-        (!annee || L > 600 ? "<text x='" + q.x.toFixed(1) + "' y='" + (cy - 11) + "' text-anchor='middle'>" + fmt(q.v, 2) + "</text>" : "") + "</g>";
+        (!annee || L > 600 ? "<text x='" + q.x.toFixed(1) + "' y='" + (dessous ? y(q.v) + 21 : y(q.v) - 11).toFixed(1) + "' text-anchor='middle'>" + fmt(q.v, 2) + "</text>" : "") + "</g>";
     });
     return "<h3>Courbe des notes : " + esc(sujet) + "</h3>" + t + "</svg>" + (annee ? "<p class='ar-aide'>I : interrogation, D : devoir. Touchez un point pour voir la note.</p>" : "");
   }
@@ -3979,6 +4044,8 @@
   // Bulletins, profil et classement de l'élève suivis en direct : une note saisie, une clôture ou un changement
   // de classe s'affiche sans recharger la page (l'année et le semestre affichés sont gardés).
   let stopsEleve = [], stopClassement = null, majDiscrete = false;
+  const dessine = {};   // dernier contenu de chaque zone : une mise à jour en direct identique ne rejoue pas les animations
+  function dessiner(id, html) { if (!majDiscrete || dessine[id] !== html) $(id).innerHTML = html; dessine[id] = html; }
   function arreterEleve() { stopsEleve.forEach((f) => f()); if (stopClassement) stopClassement(); stopsEleve = []; stopClassement = null; }
   function ecouterEleve(uid) {
     arreterEleve();
@@ -4129,15 +4196,15 @@
           message = ["📭 Aucune note pour l'instant", "Aucune note n'a encore été publiée pour le second semestre."];
         }
         const statsSem = semEleve === 1 ? st1 : st2;
-        feuille.innerHTML = data
+        dessiner("feuille", data
           ? construireFeuille(data, classeAnnee, semEleve, statsSem.exists() ? statsSem.data() : null, semEleve === 2 ? dAn : null)
-          : feuilleVide(semEleve, message);
+          : feuilleVide(semEleve, message));
         autoriserImpression(!!(data && data.cloture === true));
 
         // Classement : onglet 1 = 1er semestre ; onglet 2 = 1er + 2nd semestre + résultat annuel
         // (un élève arrivé après la clôture du 1er semestre peut ne pas avoir accès à ce classement-là)
         const refus = [d1 ? st1 : null, st2, stA].some((x) => x && x.refuse);
-        if (refus) console.warn("Lecture d'un classement refusée par les règles Firestore : vérifiez que les règles v4 sont publiées.");
+        if (refus) console.warn("Lecture d'un classement refusée par les règles Firestore : vérifiez que les règles v5 sont publiées.");
         let html = "";
         if (st1.exists()) html += construireTableClassement("1er semestre", st1.data(), false, uid);
         if (semEleve === 2 && (st1.exists() || st2.exists())) {
@@ -4148,12 +4215,12 @@
         if (refus) {
           html += "<div class='alerte' style='margin-top:14px'>⚠️ Une partie du classement est momentanément indisponible. Si cela persiste, signalez-le au secrétariat du CMC.</div>";
         }
-        zoneCl.innerHTML = html || "<div class='vide'>⏳ Le classement sera publié à la clôture du " + (semEleve === 1 ? "1er" : "1er puis du 2nd") + " semestre.</div>";
+        dessiner("classement-eleve", html || "<div class='vide'>⏳ Le classement sera publié à la clôture du " + (semEleve === 1 ? "1er" : "1er puis du 2nd") + " semestre.</div>");
       } catch (e) {
         console.error(e);
         if (jeton !== jetonRendu) return;
-        feuille.innerHTML = "<div class='ligne f-message'><p><b>⚠️ Affichage impossible</b>" + esc(messageErreur(e)) + " Rechargez la page.</p></div>";
-        zoneCl.innerHTML = "";
+        dessiner("feuille", "<div class='ligne f-message'><p><b>⚠️ Affichage impossible</b>" + esc(messageErreur(e)) + " Rechargez la page.</p></div>");
+        dessiner("classement-eleve", "");
       }
     }
     render();
