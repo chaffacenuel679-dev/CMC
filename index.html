@@ -201,8 +201,16 @@
   input:focus-visible, select:focus-visible { outline: none; }
 
   .statut { display: none; margin-top: 12px; padding: 11px 14px; border-radius: 10px; font-size: 14px; line-height: 1.45; }
-  .statut.ok { display: block; background: var(--colline-pale); color: #174332; }
-  .statut.err { display: block; background: var(--echec-pale); color: #8E1F1F; }
+  .statut.ok, .statut.err { display: flex; align-items: flex-start; gap: 8px; }
+  .statut.ok { background: var(--colline-pale); color: #174332; }
+  .statut.err { background: var(--echec-pale); color: #8E1F1F; }
+  .statut > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .acces { margin: 8px 0 0; } .acces div { display: flex; flex-wrap: wrap; gap: 0 8px; padding: 3px 0; } .acces dd { margin: 0; font-weight: 700; font-size: 16px; }
+  /* Croix pour retirer un message ou une information de son écran */
+  .fermer { flex: none; width: 34px; height: 34px; margin: -7px -8px -7px auto; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; font-size: 15px; line-height: 1; cursor: pointer; opacity: .8; }
+  .fermer::before { content: "✕"; }
+  .fermer:hover { opacity: 1; background: rgba(21,35,29,.08); }
+  .lien-simple { padding: 8px 0; border: 0; background: none; color: var(--colline-2); font: inherit; font-size: 13.5px; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
   .info { margin: 14px 0 0; padding: 12px 14px; border-radius: 10px; background: var(--colline-pale); color: #23493A; font-size: 14px; }
   .alerte { margin: 0 0 14px; padding: 12px 14px; border-radius: 10px; background: var(--corail-pale); color: #8A2A30; font-size: 14px; }
 
@@ -275,6 +283,13 @@
   @media (min-width: 600px) { .panneau { padding: 28px; } }
   .panneau > h2 { font-size: 23px; display: flex; align-items: center; gap: 10px; }
   .panneau > .intro { margin: 6px 0 16px; padding-bottom: 12px; border-bottom: 1px solid #EDF1EF; color: var(--encre-2); font-size: 14px; max-width: none; }
+  /* Texte d'aide : on le ferme avec la croix, le « ? » du titre le ramène */
+  .panneau > .intro, .panneau > .ar-aide { position: relative; padding-right: 36px; }
+  .panneau > p > .fermer { position: absolute; top: 0; right: 0; margin: -7px -8px 0 0; }
+  .panneau > h2:has(+ .intro[hidden]) { margin-bottom: 14px; }
+  .aide-rappel { position: relative; flex: none; width: 28px; height: 28px; margin-left: auto; padding: 0; border: 1px solid var(--trait); border-radius: 50%; background: none; color: var(--encre-2); font: 700 14px/1 var(--texte); cursor: pointer; }
+  .aide-rappel::after { content: ""; position: absolute; inset: -9px; }   /* zone à toucher plus large que le dessin */
+  .aide-rappel:hover { color: var(--colline); border-color: var(--colline-2); }
   .panneau h3 { font-size: 17px; margin: 22px 0 8px; }
   @media (max-width: 599px) { .panneau > h2 { font-size: 21px; } }
   /* Boutons compacts : sur téléphone, seule l'icône reste (le texte complet est dans l'infobulle) */
@@ -298,16 +313,33 @@
   .segment button.active { background: var(--feuille); color: var(--colline); box-shadow: 0 1px 2px rgba(21,35,29,.14); }
 
   /* Grille de saisie */
-  .grille-scroll { overflow-x: auto; margin: 8px -4px 14px; padding: 0 4px; }
-  table.grille { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 470px; font-size: 14px; }
+  .grille-scroll { overflow-x: auto; margin: 8px 0 14px; }
+  table.grille { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 14px; }
   table.grille th { font-size: 12.5px; color: var(--encre-2); font-weight: 700; text-align: center; padding: 0 4px 8px; }
-  table.grille th:first-child, table.grille td:first-child { text-align: left; position: sticky; left: 0; background: var(--feuille); z-index: 1; padding-right: 10px; }
+  table.grille th:first-child, table.grille td:first-child { text-align: left; }
   table.grille td { padding: 4px; border-top: 1px solid #EDF1EF; text-align: center; }
   table.grille tbody tr:nth-child(even) td { background: #FAFCFB; }
-  table.grille td:first-child { font-weight: 700; font-size: 13.5px; width: 118px; min-width: 104px; max-width: 128px; line-height: 1.25; box-shadow: 6px 0 8px -6px rgba(21,35,29,.18); }
-  table.grille th:first-child { width: 118px; }
+  table.grille td:first-child { font-weight: 700; font-size: 13.5px; line-height: 1.25; }
   table.grille td:first-child small { display: block; font-weight: 400; color: var(--encre-2); font-size: 12px; }
-  table.grille input { width: 58px; height: 40px; padding: 0 4px; text-align: center; font-variant-numeric: tabular-nums; border-radius: 8px; }
+  table.grille input { width: 58px; height: 40px; padding: 0 1px; text-align: center; border-radius: 8px; }
+  /* Téléphone : le nom de la matière, puis ses cinq notes juste en dessous. Rien à faire défiler sur le côté,
+     et les titres (Interro 1, Devoir 1…) restent visibles sous la barre du haut */
+  @media (max-width: 559px) {
+    .grille-scroll { overflow: visible; }
+    table.grille { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    table.grille thead, table.grille tbody, table.grille tr { display: contents; }
+    table.grille th { position: sticky; top: calc(60px + var(--haut)); z-index: 1; padding: 7px 0; background: var(--feuille); font-size: 12px; white-space: nowrap; }
+    body[data-role="prof"] table.grille th { top: calc(57px + var(--haut)); }
+    table.grille th:first-child { display: none; }
+    table.grille th.th-dev span { padding: 2px 3px; }
+    table.grille td { padding: 4px 3px 8px; border: 0; }
+    table.grille td:first-child { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 8px; padding: 7px 3px 0; border-top: 1px solid #EDF1EF; font-size: 14.5px; }
+    table.grille td[colspan] { grid-column: 2 / -1; }
+    table.grille.une td:first-child { order: -1; padding-top: 0; border: 0; }   /* une seule matière : son nom au-dessus des titres */
+    table.grille.une th { padding-top: 5px; }
+    table.grille input { width: 100%; max-width: 76px; }
+  }
+  @media (max-width: 350px) { table.grille th { font-size: 11px; } table.grille th.th-dev span { padding: 1px 2px; } table.grille td:not(:first-child) { padding-left: 2px; padding-right: 2px; } }
 
   /* Tableaux de classement */
   .tableau-scroll { overflow-x: auto; }
@@ -696,6 +728,8 @@
   .tableau-scroll:focus-visible { outline-offset: -2px; }
   @media (pointer: coarse), (max-width: 599px) {
     .btn.petit, .btn.mini, .btn.btn-ico { min-height: 42px; min-width: 42px; }
+    .fermer { width: 44px; height: 44px; margin: -12px -13px -12px auto; } .panneau > p > .fermer { margin: -13px -13px 0 0; }
+    .lien-simple { min-height: 42px; }
     .lien-oubli .lien { min-height: 40px; }
     .mdp .voir { height: 40px; top: 3px; }
     .pied-legal-app a { display: inline-block; padding: 12px 8px; }
@@ -716,27 +750,31 @@
   /* ---------- Enseignants, annonces, notifications, évolution ---------- */
   body[data-role="prof"] .nav-item[data-tab]:not([data-tab="notes"]):not([data-tab="infos"]), body:not([data-role="prof"]) .nav-item[data-tab="infos"] { display: none; }
   textarea { width: 100%; min-height: 110px; padding: 11px 13px; border: 1px solid var(--trait); border-radius: 10px; background: var(--feuille); font: inherit; font-size: 16px; color: inherit; resize: vertical; }
-  .prof-info, #an-discipline { margin: 0 0 14px; }
+  .prof-info, #an-discipline { margin: 0 0 14px; } .prof-info { display: flex; gap: 8px; } .prof-info > span { flex: 1; min-width: 0; }
+  #p-aff .info { margin: 0 0 12px; } #profs-bloc > #p-liste { margin: 0 14px; padding-bottom: 6px; }
   .cases { border: 0; margin: 0 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
   .cases legend { font-weight: 700; font-size: 13.5px; margin-bottom: 8px; }
   .case { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 14px; border: 1px solid var(--trait); border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; }
   .case:has(input:checked) { background: var(--colline-pale); border-color: var(--colline-2); }
   .case input { width: 18px; height: 18px; accent-color: var(--colline-2); }
-  .aff-classe, .puces-choix { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; }
-  .aff-classe b { min-width: 74px; }
+  .puces-choix { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; }
   button.puce-succ { min-height: 34px; cursor: pointer; font-family: inherit; }
   .rang-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
   .liste-ligne .quoi small + small, #p-liste .quoi small { display: block; }
-  #panel-profs h3, #panel-annonces h3 { margin: 24px 0 10px; font-size: 18px; } #panel-profs #p-titre { margin-top: 0; }
+  #panel-profs > h3, #panel-annonces h3 { margin: 24px 0 10px; font-size: 18px; } #panel-profs #p-titre { margin-top: 0; }
   .pastille { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 99px; background: var(--echec); color: #fff; font-size: 12px; line-height: 20px; text-align: center; font-weight: 700; }
   .annonce { padding: 14px 0; border-bottom: 1px solid var(--trait); } .annonce:last-child { border-bottom: 0; }
   .annonce.perso { padding: 14px; margin: 10px 0; border: 1px solid #E8C9A0; border-radius: 12px; background: #FFF8EC; }
   .an-tete { display: flex; gap: 12px; align-items: flex-start; } .an-tete > div { flex: 1; min-width: 0; } .an-ico { font-size: 24px; line-height: 1.2; }
   .annonce h3 { margin: 0 !important; font-size: 17px !important; overflow-wrap: anywhere; } .annonce small { color: var(--encre-2); font-size: 13px; } .annonce p { margin: 8px 0 0; white-space: pre-line; overflow-wrap: anywhere; }
+  .annonce .fermer { margin: -8px -10px 0 0; } .annonce.perso .fermer { margin-right: -8px; }
+  .an-retire { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 0; padding: 4px 14px; border-radius: 10px; background: #F1F5F3; color: var(--encre-2); font-size: 14px; }
+  .an-tout { display: block; margin: 10px 0 0 auto; }
+  .an-publier { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; } .an-publier small { font-size: 13.5px; color: var(--encre-2); }
   .puce-neuf { display: inline-block; padding: 1px 8px; border-radius: 99px; background: var(--colline-pale); color: var(--colline); font: 700 12px/1.6 var(--texte); vertical-align: 2px; }
   .dlg-notif { text-align: center; } .dlg-notif h2 { margin: 8px 0; } .dlg-notif p { margin: 0 0 16px; } .notif-ico { font-size: 38px; line-height: 1.1; }
-  .dlg-notif .notif-actions { display: grid; gap: 10px; margin-top: 12px; } .notif-ok { margin: 4px 0 12px; font-size: 13.5px; color: var(--encre-2); }
-  .notif-ok .lien { background: none; border: 0; padding: 8px 4px 8px 0; color: var(--colline-2); font-weight: 700; text-decoration: underline; cursor: pointer; }
+  .dlg-notif .notif-actions { display: grid; gap: 10px; margin-top: 12px; } .dlg-notif #btn-notif-jamais { margin-top: 6px; }
+  .notif-ok { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; margin: 4px 0 8px; font-size: 13.5px; color: var(--encre-2); }
   .eleve-onglets { margin-bottom: 16px; }
   .v-evolution, .v-annonces { display: none; }
   @media screen { #vue-eleve[data-evue="evolution"] .v-evolution, #vue-eleve[data-evue="annonces"] .v-annonces { display: block; } #vue-eleve:not([data-evue="bulletin"]) .v-bulletin { display: none; } }
@@ -956,7 +994,7 @@
       <section id="panel-notes" class="panneau panneau-admin">
         <h2>✍️ Saisir les notes</h2>
         <p class="intro">Une case vide ne compte jamais comme zéro, si la note que mérite votre élève est "0", veuillez entrer 0. Un semestre clôturé est verrouillé et saisir de nouvelles notes ou en modifier est impossible.</p>
-        <p class="info prof-info" id="prof-affectations" hidden></p>
+        <div class="info prof-info" id="prof-affectations" hidden></div>
         <div class="grille-form deux">
           <div class="champ"><label for="n-classe">Classe</label><select id="n-classe"><option value="">Choisir une classe</option></select></div>
           <div class="champ"><label for="n-eleve">Élève</label><select id="n-eleve"><option value="">Choisir d'abord une classe</option></select></div>
@@ -997,14 +1035,14 @@
 
       <section id="panel-gerer" class="panneau panneau-admin">
         <h2>👥 Gérer les élèves</h2>
-        <p class="intro">Un élève retiré sort des listes ; son historique est conservé.</p>
+        <p class="intro">Un élève retiré sort des listes tout de suite. Ses bulletins clôturés restent dans les archives.</p>
         <div class="champ" style="max-width:420px"><label for="g-recherche">🔎 Rechercher un élève</label><input type="search" id="g-recherche" placeholder="Nom ou prénom, toutes classes" autocomplete="off" spellcheck="false" /></div>
         <div id="g-resultats"></div>
         <div class="champ" style="max-width:360px"><label for="g-classe">Ou choisir une classe</label><select id="g-classe"><option value="">Choisir une classe</option></select></div>
         <div id="g-liste"></div>
         <details class="corbeille" id="retires-bloc">
           <summary>↩️ Élèves retirés <span id="retires-compte" class="puce-succ">afficher</span></summary>
-          <p style="margin:0 0 8px;color:var(--encre-2);font-size:13.5px">Réintégration possible dans les 10 jours qui suivent le retrait (même compte, historique conservé).</p>
+          <p style="margin:0 0 8px;color:var(--encre-2);font-size:13.5px">Réintégration possible pendant 10 jours (même compte, mêmes notes). Ensuite, le compte est supprimé de la base.</p>
           <div class="champ" style="max-width:420px"><input type="search" id="retires-filtre" placeholder="Filtrer par nom" aria-label="Filtrer les élèves retirés par nom" autocomplete="off" spellcheck="false" /></div>
           <div id="retires-liste"></div>
           <div class="statut" id="status-retires" role="status"></div>
@@ -1049,25 +1087,27 @@
       </section>
       <section id="panel-profs" class="panneau panneau-admin">
         <h2>👩‍🏫 Enseignants</h2>
-        <p class="intro">Chaque enseignant saisit seulement ses matières, dans ses classes. Il ne peut ni clôturer, ni inscrire, ni toucher aux autres notes.</p>
+        <p class="intro">Un enseignant a une seule matière. Il saisit seulement ces notes, dans ses classes, et ne peut ni clôturer ni inscrire.</p>
         <h3 id="p-titre">Nouvel enseignant</h3>
         <div class="grille-form deux" id="p-identite">
           <div class="champ"><label for="p-nom">Nom complet</label><input type="text" id="p-nom" autocomplete="off" /></div>
           <div class="champ"><label for="p-email">E-mail (identifiant de connexion)</label><input type="email" id="p-email" autocomplete="off" spellcheck="false" /></div>
           <div class="champ"><label for="p-password">Mot de passe (8 caractères minimum, avec lettres et chiffres)</label><div class="mdp"><input type="text" id="p-password" autocomplete="off" spellcheck="false" /><button type="button" class="voir" data-generer="p-password" title="Générer un mot de passe aléatoire">Générer</button></div></div>
         </div>
-        <div class="champ"><label for="p-matiere">Matière à confier</label><select id="p-matiere"></select></div>
+        <div class="champ"><label for="p-matiere">Matière enseignée</label><select id="p-matiere"></select></div>
         <fieldset class="cases" id="p-classes"></fieldset>
         <div id="p-aff"></div>
         <div class="rang-btns"><button class="btn" id="btn-create-prof" type="button">Créer le compte enseignant</button><button class="btn contour" id="btn-p-annuler" type="button" hidden>Annuler</button></div>
         <div class="statut" id="status-prof" role="status"></div>
-        <h3>Comptes enseignants</h3>
-        <div id="p-liste"></div>
+        <details class="corbeille" id="profs-bloc">
+          <summary>👩‍🏫 Comptes enseignants <span id="profs-compte" class="puce-succ">…</span></summary>
+          <div id="p-liste"></div>
+        </details>
       </section>
       <section id="panel-annonces" class="panneau panneau-admin">
         <h2>📢 Annonces</h2>
+        <p class="intro">Elles s'affichent dans le portail et arrivent sur les téléphones abonnés. Les résultats sont annoncés automatiquement à chaque clôture.</p>
         <div id="an-notif"></div>
-        <p class="intro">Elles s'affichent dans le portail et arrivent sur les téléphones abonnés. Les résultats sont annoncés automatiquement à chaque clôture. <b id="an-abonnes"></b></p>
         <div class="grille-form deux">
           <div class="champ"><label for="an-type">Type</label><select id="an-type"><option value="info">📢 Information</option><option value="fete">🎉 Fête ou journée culturelle</option><option value="reunion">👥 Réunion</option><option value="examen">📝 Examen ou devoir</option><option value="discipline">⚠️ Discipline</option></select></div>
           <div class="champ"><label for="an-cible">Destinataires</label><select id="an-cible"><option value="tous">Toute l'école</option><option value="classe">Une classe</option><option value="eleve">Un ou plusieurs élèves</option></select></div>
@@ -1078,7 +1118,7 @@
         <p class="info" id="an-discipline" hidden>🔒 Un message de discipline est personnel : seuls l'élève concerné et sa famille le lisent, et rien n'est dévoilé sur l'écran verrouillé du téléphone.</p>
         <div class="champ"><label for="an-titre">Titre</label><input type="text" id="an-titre" maxlength="120" autocomplete="off" /></div>
         <div class="champ"><label for="an-texte">Message</label><textarea id="an-texte" rows="5" maxlength="2000"></textarea></div>
-        <button class="btn" id="btn-annonce" type="button">Publier et notifier</button>
+        <div class="an-publier"><button class="btn" id="btn-annonce" type="button">Publier et notifier</button><small id="an-abonnes"></small></div>
         <div class="statut" id="status-annonce" role="status"></div>
         <h3>Annonces de l'année</h3>
         <div id="an-liste"></div>
@@ -1092,7 +1132,7 @@
       <section id="vue-bulletin-archive" class="vue-bulletin" hidden>
         <div class="vb-barre">
           <button class="btn contour petit" id="btn-retour-archives" type="button">← Retour</button>
-          <button class="btn contour petit btn-ico" id="btn-imprimer-archive" type="button" data-imprimer title="Imprimer ou enregistrer en PDF" aria-label="Imprimer ou enregistrer en PDF">🖨️<span class="lib"> Imprimer / PDF</span></button>
+          <button class="btn contour petit btn-ico" id="btn-imprimer-archive" type="button" data-imprimer title="Imprimer ou enregistrer en PDF" aria-label="Imprimer / PDF">🖨️<span class="lib"> Imprimer / PDF</span></button>
           <div class="vb-nav">
             <button class="btn contour petit btn-ico" id="btn-eleve-prec" type="button" aria-label="Élève précédent" title="Élève précédent">‹<span class="lib"> Précédent</span></button>
             <span id="vb-position" class="vb-position"></span>
@@ -1118,8 +1158,7 @@
       <h1 id="eleve-titre"></h1>
       <p id="eleve-sous-titre"></p>
     </div>
-    <p class="info eleve-info" id="eleve-info" hidden>⚠️ Vous n'êtes plus inscrit(e) au CMC : vos bulletins restent consultables.</p>
-    <div id="notif-eleve" class="hors-impression"></div>
+    <p class="info eleve-info" id="eleve-info" hidden></p>
     <div class="segment eleve-onglets hors-impression" role="group" aria-label="Rubrique">
       <button type="button" class="active" data-evue-btn="bulletin" aria-pressed="true">📄 Bulletin</button>
       <button type="button" data-evue-btn="evolution" aria-pressed="false">📈 Évolution</button>
@@ -1138,6 +1177,7 @@
     </section>
     <section class="panneau v-annonces hors-impression">
       <h2>📢 Annonces de l'école</h2>
+      <div id="notif-eleve"></div>
       <div id="annonces-eleve"><div class="squelette"><span></span><span></span></div></div>
     </section>
     <div id="evo-bulle" class="evo-bulle hors-impression" role="status" hidden></div>
@@ -1147,7 +1187,7 @@
         <button type="button" class="active" data-esem="1">1er semestre</button>
         <button type="button" data-esem="2">2nd semestre</button>
       </div>
-      <button class="btn contour petit btn-imprimer btn-ico" id="btn-imprimer" type="button" data-imprimer title="Imprimer ou enregistrer en PDF" aria-label="Imprimer ou enregistrer en PDF">🖨️<span class="lib"> Imprimer / PDF</span></button>
+      <button class="btn contour petit btn-imprimer btn-ico" id="btn-imprimer" type="button" data-imprimer title="Imprimer ou enregistrer en PDF" aria-label="Imprimer / PDF">🖨️<span class="lib"> Imprimer / PDF</span></button>
     </div>
     <article class="feuille v-bulletin" id="feuille" aria-live="polite"></article>
     <p class="impression-refusee">Ce bulletin n'est pas encore clôturé : il pourra être imprimé ou enregistré en PDF après la clôture du semestre.</p>
@@ -1163,6 +1203,7 @@
     <p id="dlg-notif-texte"></p>
     <div class="statut" id="status-notif" role="status"></div>
     <div class="notif-actions"><button class="btn" type="button" id="btn-notif-oui">Activer</button><button class="btn contour" type="button" id="btn-notif-non">Plus tard</button></div>
+    <button class="lien-simple" type="button" id="btn-notif-jamais">Ne plus me demander</button>
   </dialog>
   <dialog id="dlg-mdp" class="dlg-mdp" aria-labelledby="dlg-mdp-titre">
     <form id="form-mdp" method="dialog" novalidate>
@@ -1191,7 +1232,7 @@
   } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
   import {
     getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, deleteField, getDoc, getDocs,
-    onSnapshot, query, where, Timestamp, arrayUnion, arrayRemove, getCountFromServer, serverTimestamp, runTransaction
+    onSnapshot, query, where, Timestamp, arrayUnion, arrayRemove, getCountFromServer, serverTimestamp, runTransaction, writeBatch
   } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -1276,7 +1317,7 @@
       "auth/missing-password": "Saisissez le mot de passe.",
       "auth/too-many-requests": "Trop de tentatives. Patientez quelques minutes puis réessayez.",
       "auth/network-request-failed": "Pas de connexion internet. Vérifiez le réseau puis réessayez.",
-      "auth/email-already-in-use": "Cette adresse e-mail est déjà utilisée par un autre compte.",
+      "auth/email-already-in-use": "Cette adresse e-mail est déjà utilisée. Si c'est celle d'un compte supprimé, reprenez son ancien mot de passe, ou effacez l'adresse dans Firebase (Authentication).",
       "auth/weak-password": "Mot de passe trop faible : 8 caractères minimum, avec lettres et chiffres.",
       "auth/password-does-not-meet-requirements": "Mot de passe trop faible : 8 caractères minimum, avec lettres et chiffres.",
       "auth/requires-recent-login": "Par sécurité, reconnectez-vous puis recommencez.",
@@ -1285,12 +1326,38 @@
     };
     return table[code] || ("Erreur : " + ((e && e.message) || e));
   }
-  function showStatus(id, msg, ok) {
-    const el = $(id);
-    el.textContent = (ok ? (msg.endsWith("…") ? "⏳ " : "✅ ") : "⚠️ ") + msg;
+  const croix = (lib, attributs) => "<button type='button' class='fermer' aria-label='" + esc(lib) + "'" + (attributs || "") + "></button>";
+  // Messages : une réussite s'efface seule après quelques secondes ; une erreur reste jusqu'à la croix ou au message suivant.
+  // « acces » : identifiant et mot de passe à remettre. Affichés 2 minutes, le temps de les noter (on ne peut plus les revoir ensuite).
+  const finStatut = {};
+  function showStatus(id, msg, ok, acces) {
+    const el = $(id), enCours = ok && msg.endsWith("…");
+    cacherStatus(id);
+    el.innerHTML = "<div>" + (enCours ? "⏳ " : ok ? "✅ " : "⚠️ ") + esc(msg) +
+      (acces ? "<dl class='acces'>" + acces.map(([lib, v]) => "<div><dt>" + esc(lib) + "\u00A0: </dt><dd>" + esc(v) + "</dd></div>").join("") + "</dl>" : "") + "</div>" +
+      (acces || !ok ? croix("Fermer ce message") : "");
     el.className = "statut " + (ok ? "ok" : "err");
+    if (acces || !ok) el.querySelector(".fermer").addEventListener("click", () => cacherStatus(id));
+    if (ok && !enCours) effacerDans(id, acces ? 120000 : Math.min(20000, 3000 + msg.length * 60));
   }
-  function cacherStatus(id) { $(id).className = "statut"; $(id).textContent = ""; }
+  function effacerDans(id, duree) {
+    const t = finStatut[id] = setTimeout(() => {
+      // Page en arrière-plan : le message attend d'avoir été vu
+      if (document.hidden) document.addEventListener("visibilitychange", () => { if (finStatut[id] === t) effacerDans(id, duree); }, { once: true });
+      else estomper($(id), () => cacherStatus(id));
+    }, duree);
+  }
+  function estomper(el, fin) {
+    if (!el.offsetHeight || !el.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) { fin(); return; }
+    el.style.overflow = "hidden";
+    el.animate([{ height: el.offsetHeight + "px" }, { height: 0, opacity: 0, marginTop: 0, paddingTop: 0, paddingBottom: 0 }], { duration: 260, easing: "ease-in" }).onfinish = fin;
+  }
+  function cacherStatus(id) {
+    const el = $(id);
+    clearTimeout(finStatut[id]); finStatut[id] = 0;
+    if (el.getAnimations) el.getAnimations().forEach((a) => a.cancel());
+    el.style.overflow = ""; el.className = "statut"; el.textContent = "";
+  }
   // Réseau coupé : bandeau visible tant que la connexion n'est pas revenue
   const majReseau = () => { $("hors-connexion").hidden = navigator.onLine !== false; };
   ["online", "offline"].forEach((ev) => window.addEventListener(ev, majReseau)); majReseau();
@@ -1702,17 +1769,23 @@
     }
     if (!profil || !["admin", "eleve", "prof"].includes(profil.role)) {
       arreterEcouteurs();
+      // Compte déjà ouvert sur cet appareil, puis supprimé par l'école : son identifiant de connexion est effacé aussi. Firebase ne laisse
+      // que la personne connectée le faire ; si sa connexion est ancienne, ce sera quand elle ressaisira son mot de passe.
+      let supprime = false; try { supprime = !profil && localStorage.getItem("cmc_compte_" + user.uid) === "1"; } catch (e) {}
+      if (supprime) await deleteUser(user).then(() => oublierAppareil(user.uid), () => {});
       await signOut(auth);
-      showStatus("status-login", "Ce compte n'est rattaché à aucun profil du portail. Adressez-vous au secrétariat.", false);
+      showStatus("status-login", supprime ? "Ce compte a été supprimé par l'école." : "Ce compte n'est rattaché à aucun profil du portail. Adressez-vous au secrétariat.", false);
       return;
     }
     if (profil.role === "prof" && profil.statut === "inactif") {
       arreterEcouteurs();
       await signOut(auth);
-      showStatus("status-login", "Ce compte enseignant est désactivé. Adressez-vous à l'administration.", false);
+      showStatus("status-login", "Ce compte a été supprimé par l'école.", false);
       return;
     }
     session = { uid: user.uid, profil };
+    if (profil.role !== "admin") try { localStorage.setItem("cmc_compte_" + user.uid, "1"); } catch (e) {}
+    chargerMasque();
     document.body.dataset.role = profil.role;
     $("barre-nom").textContent = profil.nom || "";
     if (profil.role === "admin") {
@@ -1748,6 +1821,29 @@
     try { sessionStorage.setItem(CLE_PAGE, JSON.stringify(Object.assign(lirePage() || { uid: session.uid }, maj))); } catch (e) {}
   }
   function oublierPage() { try { sessionStorage.removeItem(CLE_PAGE); } catch (e) {} }
+
+  // ---- Ce que chacun retire de son écran avec la croix (annonces, textes d'aide) : retenu sur cet appareil, compte par compte ----
+  let masque = new Set();
+  function chargerMasque() {
+    try { masque = new Set(JSON.parse(localStorage.getItem("cmc_masque_" + session.uid)) || []); } catch (e) { masque = new Set(); }
+    aides.forEach((afficherAide) => afficherAide());
+  }
+  function masquer(cles, oui = true) {
+    cles.forEach((c) => { if (oui) masque.add(c); else masque.delete(c); });
+    try { localStorage.setItem("cmc_masque_" + session.uid, JSON.stringify([...masque])); } catch (e) { /* mémoire du navigateur bloquée : valable jusqu'au rechargement */ }
+  }
+  const aides = Array.from(document.querySelectorAll(".panneau-admin > .intro, .panneau-admin > .ar-aide"), (texte) => {
+    const cle = "aide:" + texte.parentElement.id, avant = texte.previousElementSibling, rappel = document.createElement("button");
+    rappel.type = "button"; rappel.className = "aide-rappel"; rappel.textContent = "?"; rappel.title = "Afficher l'aide"; rappel.setAttribute("aria-label", "Afficher l'aide");
+    if (avant.matches("h2")) avant.append(rappel); else avant.querySelector("h3").after(rappel);
+    texte.insertAdjacentHTML("beforeend", croix("Masquer cette aide"));
+    const montrer = (oui) => { texte.hidden = !oui; rappel.hidden = oui; };
+    texte.querySelector(".fermer").addEventListener("click", () => { masquer([cle]); montrer(false); rappel.focus({ preventScroll: true }); });
+    rappel.addEventListener("click", () => { masquer([cle], false); montrer(true); });
+    return () => montrer(!masque.has(cle));
+  });
+  // Compte supprimé par l'école : plus aucune trace de lui dans la mémoire de ce navigateur
+  function oublierAppareil(uid) { try { Object.keys(localStorage).filter((c) => c.startsWith("cmc_") && c.endsWith("_" + uid)).forEach((c) => localStorage.removeItem(c)); } catch (e) {} }
 
   // ================= Administration =================
   let elevesParClasse = {};
@@ -1802,6 +1898,7 @@
 
   document.querySelectorAll(".nav-item[data-tab]").forEach((tab) => {
     tab.addEventListener("click", () => {
+      document.querySelectorAll(".panneau-admin.actif .statut.err").forEach((s) => cacherStatus(s.id));
       document.querySelectorAll(".nav-item[data-tab]").forEach((t) => t.removeAttribute("aria-current"));
       tab.setAttribute("aria-current", "page");
       document.querySelectorAll(".panneau-admin").forEach((p) => p.classList.toggle("actif", p.id === "panel-" + tab.dataset.tab));
@@ -1891,6 +1988,7 @@
 
     ecouterRetires();
     stopCorbeille = onSnapshot(collection(db, "corbeille"), (snap) => { afficherCorbeille(snap); programmerEspace(); }, (err) => console.error("Corbeille :", err));
+    setTimeout(purgerComptes, 4000);   // après l'affichage : rien ne presse
   }
 
   // ---- Inscription ----
@@ -1912,7 +2010,7 @@
     }
     try {
       await creerCompteSansDeconnecter(email, password, (uid) => setDoc(doc(db, "utilisateurs", uid), { nom, sexe, role: "eleve", classe, eleve_id: uid, email, statut: "actif" }));
-      showStatus("status-eleve", "Compte créé pour " + nom + " (" + classe + ", sexe " + sexe + "). À remettre à la famille : identifiant « " + email + " », mot de passe « " + password + " ».", true);
+      showStatus("status-eleve", "Compte créé pour " + nom + " (" + classe + ", sexe " + sexe + "). À remettre à la famille :", true, [["Identifiant", email], ["Mot de passe", password]]);
       // Formulaire remis à zéro : sexe et classe à choisir à nouveau pour chaque élève (pas de report par erreur)
       $("e-nom").value = ""; $("e-sexe").value = ""; $("e-classe").value = ""; $("e-email").value = ""; $("e-password").value = "";
       $("e-nom").focus();
@@ -2001,7 +2099,7 @@
   }
   function retirerEleve(btn, uid, classe) {
     const el = (elevesParClasse[classe] || []).find((x) => x.uid === uid);
-    if (!el || !confirm("Retirer " + el.nom + " ? Son historique de notes reste conservé, mais l'élève n'apparaîtra plus dans les listes actives. Vous pourrez le réintégrer pendant " + JOURS_REINTEGRATION + " jours depuis « Élèves retirés ».")) return;
+    if (!el || !confirm("Retirer " + el.nom + " ?\n\nL'élève sort des listes. Vous pourrez le réintégrer pendant " + JOURS_REINTEGRATION + " jours depuis « Élèves retirés ». Ensuite, son compte et ses notes non clôturées seront supprimés de la base. Ses bulletins clôturés restent dans les archives.")) return;
     occupe(btn, async () => {
       try { await updateDoc(doc(db, "utilisateurs", uid), { statut: "inactif", retire_le: serverTimestamp() }); }
       catch (e) { alert(messageErreur(e)); }
@@ -2009,7 +2107,7 @@
   }
 
   // ---- Élèves retirés : réintégration possible pendant 10 jours après le retrait ----
-  const JOURS_REINTEGRATION = 10, JOUR_MS = 24 * 60 * 60 * 1000;
+  const JOURS_REINTEGRATION = 10, JOURS_DEPART = 365, JOUR_MS = 24 * 60 * 60 * 1000;
   const dateRetrait = (el) => el.retire_le && el.retire_le.toDate ? el.retire_le.toDate() : null;
   const joursRestants = (el) => { const d = dateRetrait(el); return d ? Math.ceil((d.getTime() + JOURS_REINTEGRATION * JOUR_MS - Date.now()) / JOUR_MS) : 0; };
   let retires = null, stopRetires = null;
@@ -2048,12 +2146,59 @@
       if (!confirm("Réintégrer " + el.nom + " en " + classe + " ? L'élève retrouve son compte (même identifiant et mot de passe) et réapparaît dans les listes.")) return;
       occupe(btn, async () => {
         try {
-          await updateDoc(doc(db, "utilisateurs", el.uid), { statut: "actif", classe, retire_le: deleteField() });
+          await updateDoc(doc(db, "utilisateurs", el.uid), { statut: "actif", classe, retire_le: deleteField(), depart: deleteField() });
           showStatus("status-retires", el.nom + " est réintégré(e) en " + classe + ".", true);
         } catch (e) { showStatus("status-retires", messageErreur(e), false); }
       });
     }));
   }
+  // ---- Ce que l'administration supprime est aussi effacé de la base ----
+  // - enseignant : tout de suite ;
+  // - élève retiré : après les 10 jours où il peut être réintégré ;
+  // - élève parti en fin d'année (« depart ») : un an après, pour que la famille ait le temps de récupérer ses bulletins.
+  // Partent avec le compte : ses téléphones abonnés, ses messages personnels et ses notes d'une année qui n'a pas encore de résultat annuel.
+  // Les bulletins clôturés restent : ce sont les archives de l'école (et les règles interdisent de les effacer).
+  const lireTout = async (col, ...w) => {
+    const r = await getDocs(query(collection(db, col), ...w));
+    if (r.metadata && r.metadata.fromCache) throw Object.assign(new Error("hors connexion"), { code: "unavailable" });   // réponse incomplète : on n'efface rien à moitié
+    return r.docs;
+  };
+  async function effacerCompte(uid, eleve) {
+    const suite = await lireTout("abonnements", where("uid", "==", uid));
+    if (eleve) {
+      const bulletins = await lireTout("bulletins", where("eleve_id", "==", uid));
+      const finies = new Set(bulletins.filter((d) => /_ANNUEL$/.test(d.id)).map((d) => d.data().annee_scolaire));
+      suite.push(...bulletins.filter((d) => d.data().cloture !== true && !finies.has(d.data().annee_scolaire)));
+      suite.push(...(await lireTout("annonces", where("eleves_uids", "array-contains", uid))).filter((d) => d.data().eleves_uids.length === 1));
+    }
+    const lot = writeBatch(db);   // tout ou rien
+    suite.forEach((d) => lot.delete(d.ref));
+    lot.delete(doc(db, "utilisateurs", uid));
+    await lot.commit();
+  }
+  // Une fois par jour et par appareil, quand un administrateur ouvre le portail (Firebase ne le fait seul qu'avec un compte payant)
+  let purgeComptes = false;
+  async function purgerComptes() {
+    if (purgeComptes || !session || session.profil.role !== "admin" || document.hidden) return;
+    try { if (Date.now() - Number(localStorage.getItem("cmc_purge") || 0) < 20 * 3600000) return; } catch (e) {}
+    purgeComptes = true;
+    try {
+      const ilYa = (jours) => Date.now() - jours * JOUR_MS;
+      const profsSupprimes = await lireTout("utilisateurs", where("role", "==", "prof"), where("statut", "==", "inactif"));
+      const elevesRetires = await lireTout("utilisateurs", where("retire_le", "<=", Timestamp.fromDate(new Date(ilYa(JOURS_REINTEGRATION)))));
+      const aEffacer = profsSupprimes.concat(elevesRetires.filter((d) => {
+        const v = d.data();
+        return v.role === "eleve" && v.statut === "inactif" && (!v.depart || v.retire_le.toDate().getTime() <= ilYa(JOURS_DEPART));
+      }));
+      let refus = 0;   // les règles vérifient les délais avec l'heure du serveur : l'horloge de l'appareil peut être fausse
+      for (const d of aEffacer) try { await effacerCompte(d.id, d.data().role === "eleve"); } catch (e) { if (!e || e.code !== "permission-denied" || ++refus > 2) throw e; }
+      if (!refus) try { localStorage.setItem("cmc_purge", String(Date.now())); } catch (e) {}
+      if (aEffacer.length) programmerEspace();
+    } catch (e) { console.warn("Nettoyage des comptes supprimés (à refaire à la prochaine ouverture) :", e); }
+    finally { purgeComptes = false; }
+  }
+  document.addEventListener("visibilitychange", purgerComptes);
+
   // ---- Recherche d'un élève par son nom ----
   // Elle parcourt la liste des élèves actifs déjà chargée : aucune lecture de plus dans la base.
   const sansAccent = (t) => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -2470,10 +2615,11 @@
     }
     const classeGrille = ailleurs && BAREME[data.classe] ? data.classe : classe;
     const matieresGrille = matieresAcademiques(classeGrille);
-    html += "<div class='grille-scroll'><table class='grille'><thead><tr><th>Matières</th>" + EVALS.map((ev) => ev.startsWith("devoir") ? "<th class='th-dev'><span>" + EVAL_LABELS[ev] + "</span></th>" : "<th>" + EVAL_LABELS[ev] + "</th>").join("") + "</tr></thead><tbody>";
+    const lignes = matieresGrille.filter((mat) => peutSaisir(classe, mat));   // enseignant : seulement ses matières
+    html += "<div class='grille-scroll'><table class='grille" + (lignes.length < 2 && !peutSaisir(classe, "Conduite") ? " une" : "") + "'>" + (!lignes.length ? "" : "<thead><tr><th>Matières</th>" + EVALS.map((ev) => ev.startsWith("devoir") ? "<th class='th-dev'><span>" + EVAL_LABELS[ev] + "</span></th>" : "<th>" + EVAL_LABELS[ev] + "</th>").join("") + "</tr></thead>") + "<tbody>";
     const bareme = BAREME[classeGrille];
     matieresGrille.forEach((mat, mi) => {
-      if (!peutSaisir(classe, mat)) return;   // enseignant : seulement ses matières
+      if (!lignes.includes(mat)) return;
       html += "<tr><td>" + esc(mat) + "<small>coef. " + bareme[mat] + "</small></td>";
       EVALS.forEach((ev) => {
         const v = notes[mat] && present(notes[mat][ev]) ? notes[mat][ev] : "";
@@ -2484,7 +2630,6 @@
     const cv = notes["Conduite"] && present(notes["Conduite"].valeur) ? notes["Conduite"].valeur : "";
     if (peutSaisir(classe, "Conduite")) html += "<tr><td>Conduite<small>coef. " + bareme["Conduite"] + "</small></td><td><input type='text' inputmode='decimal' autocomplete='off' id='g_conduite' value='" + (cv === "" ? "" : fmtNote(cv)) + "' data-orig='" + cv + "' aria-label='Note de conduite'" + dis + " /></td><td colspan='4'></td></tr>";
     html += "</tbody></table></div>";
-    if (data.maj_par && data.maj_le && data.maj_le.toDate) html += "<p class='ar-aide'>Dernière saisie : " + esc(data.maj_par) + ", le " + data.maj_le.toDate().toLocaleDateString("fr-FR") + ".</p>";
     container.innerHTML = html;
     $("btn-save-grille").disabled = cloture;
     suivreGrille({ id: idBulletin(eleveSelectionne, semestreActif), classeGrille, cloture });
@@ -2509,7 +2654,7 @@
         if (!autre) return;
         if (!grilleModifiee) chargerGrille();
         else showStatus("status-note", d.cloture === true ? "Ce semestre vient d'être clôturé : vos notes non enregistrées ne pourront plus l'être."
-          : "Des notes de cet élève viennent d'être modifiées par " + (d.maj_par || "un autre poste") + ". Enregistrez les vôtres : seules vos cases modifiées seront envoyées.", false);
+          : "Des notes de cet élève viennent d'être modifiées sur un autre appareil. Enregistrez les vôtres : seules vos cases modifiées seront envoyées.", false);
       }, 700);
     }, (e) => console.warn("Suivi des notes :", e));
   }
@@ -2951,12 +3096,12 @@
     const montent = selects.length - departs - restent.length;
     if (!confirm("Passer toute l'école à l'année " + nouvelleAnnee + " ?\n\n• " + montent + " élève(s) changent de classe\n• " + redoublent + " redoublent" +
       (sansResultat ? "\n• " + sansResultat + " restent dans leur classe (inscrits après la clôture, sans résultat cette année)" : "") +
-      "\n• " + departs + " quittent l'établissement (retirés des listes, historique conservé)\n\nCette action change l'année active pour tous les utilisateurs.")) return;
+      "\n• " + departs + " quittent l'établissement (retirés des listes ; bulletins consultables encore un an)\n\nCette action change l'année active pour tous les utilisateurs.")) return;
     try {
       // historique_annees sert aussi de repère : un élève déjà passé n'est jamais traité deux fois si on relance
       const taches = selects.map((sel) => () => updateDoc(doc(db, "utilisateurs", sel.dataset.succUid),
         sel.value === DEPART
-          ? { statut: "inactif", retire_le: serverTimestamp(), historique_annees: arrayUnion(ANNEE_SCOLAIRE) }
+          ? { statut: "inactif", depart: true, retire_le: serverTimestamp(), historique_annees: arrayUnion(ANNEE_SCOLAIRE) }
           : { classe: sel.value, historique_annees: arrayUnion(ANNEE_SCOLAIRE) }));
       await parPaquets(taches, 20, (n, total) => showStatus("status-passage", "Passage en cours : " + n + " / " + total + " élèves…", true));
       await setDoc(doc(db, "config", "annee_active"), { valeur: nouvelleAnnee, annees_archivees: arrayUnion(ANNEE_SCOLAIRE) }, { merge: true });
@@ -3391,7 +3536,8 @@
       const classeAnnee = classeDuSemestre(semArchive, d1, d2, dAn, annee === ANNEE_SCOLAIRE ? (fiche && fiche.exists() && fiche.data().statut !== "inactif" ? fiche.data().classe : null) : null) || classe;
       const st = await lireStats(doc(db, "statistiques_classe", idStatsPour(classeAnnee, semArchive, annee)));
       if (jeton !== jetonArchive) return;
-      $("vb-sous-titre").textContent = "Classe de " + classeAnnee + ", année " + annee + texteSexe(fiche && fiche.exists() ? fiche.data().sexe : null);
+      const rangee = st.exists() ? st.data().classement.find((x) => x.uid === uid) : null;   // si la fiche a été supprimée
+      $("vb-sous-titre").textContent = "Classe de " + classeAnnee + ", année " + annee + texteSexe(fiche && fiche.exists() ? fiche.data().sexe : rangee && rangee.sexe);
       const data = semArchive === 1 ? d1 : d2;
       feuille.innerHTML = data
         ? construireFeuille(data, classeAnnee, semArchive, st.exists() ? st.data() : null, semArchive === 2 ? dAn : null)
@@ -3561,28 +3707,38 @@
   function mentionDe(m) { return present(m) ? MENTIONS.find(([min]) => m >= min - MARGE)[1] : ""; }
 
   // ================= Enseignants =================
-  // Un enseignant ne saisit que SES matières dans SES classes (profil.affectations : classe → matières).
+  // Un enseignant ne saisit que SA matière dans SES classes (profil.affectations : classe → [matière]).
   // L'écran ne montre que cela, et les règles Firestore refusent tout le reste.
   const estProf = () => !!session && session.profil.role === "prof";
   const affectationsDe = (p) => Object.fromEntries(Object.entries((p && p.affectations) || {}).filter(([c, l]) => BAREME[c] && Array.isArray(l) && l.length));
   const peutSaisir = (classe, mat) => !estProf() || (affectationsDe(session.profil)[classe] || []).includes(mat);
   const toutesMatieres = (classe) => matieresAcademiques(classe).concat("Conduite");
-  const texteAffectations = (aff) => trierClasses(Object.keys(aff)).map((c) => c + " (" + aff[c].join(", ") + ")").join("\u00A0; ");
+  // Une seule matière par enseignant. Un compte créé avant cette règle peut en avoir plusieurs : la plus enseignée est donnée en premier
+  function matieresDuProf(p) {
+    const n = {};
+    Object.values(affectationsDe(p)).flat().forEach((m) => { n[m] = (n[m] || 0) + 1; });
+    return Object.keys(n).sort((a, b) => n[b] - n[a]);
+  }
+  const classesDuProf = (p, mat) => trierClasses(Object.entries(affectationsDe(p)).filter(([, l]) => l.includes(mat)).map(([c]) => c));
+  const texteAffectations = (p) => matieresDuProf(p).map((m) => m + "\u00A0: " + classesDuProf(p, m).map((c) => c.replace(/ /g, "\u00A0")).join(", ")).join("\u00A0; ");
 
   function demarrerProf() {
     const aff = affectationsDe(session.profil), classes = trierClasses(Object.keys(aff));
     const memoire = (lirePage() || {}).onglet;
     document.querySelector(".nav-item[data-tab='notes']").click();
     if (memoire === "infos") memoriserPage({ onglet: "infos" });
-    const info = $("prof-affectations");
-    info.hidden = false;
-    info.innerHTML = classes.length ? "👩‍🏫 Vos classes : <b>" + esc(texteAffectations(aff)) + "</b>. Vous ne pouvez saisir que ces notes."
-      : "Aucune classe ne vous est encore confiée : adressez-vous à l'administration.";
+    // Ses classes : la croix retire l'information, qui revient si l'administration les change
+    const info = $("prof-affectations"), confie = texteAffectations(session.profil);
+    info.hidden = !!confie && masque.has("classes:" + confie);
+    info.innerHTML = confie ? "<span>👩‍🏫 <b>" + esc(confie) + "</b></span>" + croix("Masquer cette information") : "Aucune classe ne vous est encore confiée : adressez-vous à l'administration.";
+    if (confie) info.querySelector(".fermer").addEventListener("click", () => { masquer(["classes:" + confie]); info.hidden = true; });
     preparerLecteur($("infos-zone"), $("infos-notif"));
-    // L'administration change ses matières, ses classes, ou désactive le compte : l'écran suit tout de suite
+    // L'administration change sa matière ou ses classes, ou supprime le compte : l'écran suit tout de suite
     const empreinte = (x) => JSON.stringify([x.nom, x.statut || "actif", trierClasses(Object.keys(affectationsDe(x))).map((c) => [c, affectationsDe(x)[c].slice().sort()])]);
     const stopProfil = onSnapshot(doc(db, "utilisateurs", session.uid), (snap) => {
-      if (!snap.exists() || !session || empreinte(snap.data()) === empreinte(session.profil)) return;
+      if (!session || (!snap.exists() && snap.metadata && snap.metadata.fromCache)) return;
+      if (!snap.exists()) { grilleModifiee = false; location.reload(); return; }   // compte supprimé
+      if (empreinte(snap.data()) === empreinte(session.profil)) return;
       if (grilleModifiee && snap.data().statut !== "inactif") { showStatus("status-note", "Vos matières ou vos classes ont été modifiées par l'administration : enregistrez vos notes, puis rechargez la page.", false); return; }
       grilleModifiee = false; location.reload();
     }, (e) => console.warn("Suivi du compte :", e));
@@ -3603,83 +3759,84 @@
   }
 
   // ---- Gestion des enseignants (administration) ----
-  let profs = null, stopProfs = null, profEdite = null, affEdition = {};
+  let profs = null, stopProfs = null, profEdite = null;
   function chargerProfs() {
     if (stopProfs) return;
     $("p-liste").innerHTML = "<div class='squelette'><span></span><span></span></div>";
     stopProfs = onSnapshot(query(collection(db, "utilisateurs"), where("role", "==", "prof")), (snap) => {
-      profs = snap.docs.map((d) => ({ uid: d.id, ...d.data() })).sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
-      afficherProfs();
+      // « inactif » : supprimé sur le site, mais pas encore effacé de la base (voir purgerComptes)
+      profs = snap.docs.map((d) => ({ uid: d.id, ...d.data() })).filter((p) => p.statut !== "inactif").sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+      afficherProfs(); signalerMatiere();
     }, (err) => { $("p-liste").innerHTML = "<div class='alerte'>" + esc(messageErreur(err)) + "</div>"; });
   }
   function afficherProfs() {
     const zone = $("p-liste");
+    $("profs-compte").textContent = profs.length;
     if (!profs.length) { zone.innerHTML = "<div class='vide'>📭 Aucun enseignant pour l'instant.</div>"; return; }
-    zone.innerHTML = profs.map((p) => {
-      const inactif = p.statut === "inactif", aff = affectationsDe(p);
-      return "<div class='liste-ligne avec-actions'><div class='quoi'><b>" + esc(p.nom) + "</b>" + (inactif ? " <span class='puce-succ manque'>Désactivé</span>" : "") + "<small>" + esc(p.email || "") + "</small><small>" +
-        (esc(texteAffectations(aff)) || "⚠️ Aucune matière confiée") + "</small></div><div class='actions'>" +
-        "<button class='btn contour petit' type='button' data-p-modifier='" + esc(p.uid) + "'>Modifier</button>" +
-        "<button class='btn " + (inactif ? "contour" : "danger") + " petit' type='button' data-p-statut='" + esc(p.uid) + "'>" + (inactif ? "Réactiver" : "Désactiver") + "</button></div></div>";
-    }).join("");
+    zone.innerHTML = profs.map((p) => "<div class='liste-ligne avec-actions'><div class='quoi'><b>" + esc(p.nom) + "</b><small>" + esc(p.email || "") + "</small><small>" +
+      (esc(texteAffectations(p)) || "⚠️ Aucune classe confiée") + "</small></div><div class='actions'>" +
+      "<button class='btn contour petit' type='button' data-p-modifier='" + esc(p.uid) + "'>Modifier</button>" +
+      "<button class='btn danger petit' type='button' data-p-supprimer='" + esc(p.uid) + "'>Supprimer</button></div></div>").join("");
     zone.querySelectorAll("[data-p-modifier]").forEach((b) => b.addEventListener("click", () => editerProf(profs.find((p) => p.uid === b.dataset.pModifier))));
-    zone.querySelectorAll("[data-p-statut]").forEach((b) => b.addEventListener("click", () => {
-      const p = profs.find((x) => x.uid === b.dataset.pStatut), couper = p.statut !== "inactif";
-      if (couper && !confirm("Désactiver le compte de " + p.nom + " ?\n\nIl ne pourra plus rien saisir. Les notes déjà enregistrées ne changent pas, et vous pourrez le réactiver.")) return;
-      occupe(b, async () => { try { await updateDoc(doc(db, "utilisateurs", p.uid), { statut: couper ? "inactif" : "actif" }); } catch (e) { showStatus("status-prof", messageErreur(e), false); } });
-    }));
+    zone.querySelectorAll("[data-p-supprimer]").forEach((b) => b.addEventListener("click", () => supprimerProf(b, profs.find((p) => p.uid === b.dataset.pSupprimer))));
+  }
+  function supprimerProf(btn, p) {
+    if (!confirm("Supprimer le compte de " + p.nom + " ?\n\nC'est définitif : le compte est effacé de la base et ne pourra plus se connecter. Les notes déjà enregistrées restent.")) return;
+    occupe(btn, async () => {
+      if (profEdite && profEdite.uid === p.uid) editerProf(null);
+      try {
+        try { await effacerCompte(p.uid); showStatus("status-prof", "Compte de " + p.nom + " supprimé.", true); programmerEspace(); }
+        catch (e) {
+          if (!e || e.code !== "permission-denied") throw e;
+          // Anciennes règles encore en place : le compte est coupé tout de suite, et effacé de la base dès que les règles v6 sont publiées
+          await updateDoc(doc(db, "utilisateurs", p.uid), { statut: "inactif" });
+          try { localStorage.removeItem("cmc_purge"); } catch (err) {}
+          showStatus("status-prof", "Le compte de " + p.nom + " est coupé, mais pas encore effacé de la base : publiez les nouvelles règles (v6) dans Firebase. Le site finira seul.", false);
+        }
+      } catch (e) { showStatus("status-prof", messageErreur(e), false); }
+      if ($("status-prof").classList.contains("err")) $("status-prof").scrollIntoView({ block: "center" });
+    });
   }
   // Formulaire commun à la création et à la modification
   function editerProf(p) {
-    profEdite = p; affEdition = p ? JSON.parse(JSON.stringify(affectationsDe(p))) : {};
+    profEdite = p;
+    const mat = p ? matieresDuProf(p)[0] || "" : "";
     $("p-titre").textContent = p ? "Modifier : " + p.nom : "Nouvel enseignant";
     $("p-identite").hidden = !!p; $("btn-p-annuler").hidden = !p;
-    $("btn-create-prof").textContent = p ? "Enregistrer les matières et classes" : "Créer le compte enseignant";
-    cacherStatus("status-prof"); $("p-matiere").value = ""; proposerClasses(); afficherAffEdition();
+    $("btn-create-prof").textContent = p ? "Enregistrer" : "Créer le compte enseignant";
+    cacherStatus("status-prof"); $("p-matiere").value = mat; proposerClasses(p ? classesDuProf(p, mat) : []);
     if (p) $("p-titre").scrollIntoView({ block: "center" });
   }
   const MATIERES_ECOLE = Array.from(new Set(ORDRE_CLASSES.flatMap(toutesMatieres))).sort((a, b) => (a === "Conduite") - (b === "Conduite") || a.localeCompare(b, "fr"));
-  remplirSelect($("p-matiere"), MATIERES_ECOLE, "Choisir une matière");
-  function proposerClasses() {
+  remplirSelect($("p-matiere"), MATIERES_ECOLE, "Choisir la matière");
+  const classesCochees = () => Array.from($("p-classes").querySelectorAll("input:checked"), (c) => c.value);
+  function proposerClasses(cochees) {
     const mat = $("p-matiere").value;
     $("p-classes").innerHTML = !mat ? "" : "<legend>Dans quelles classes ?</legend>" + ORDRE_CLASSES.filter((c) => toutesMatieres(c).includes(mat)).map((c) =>
-      "<label class='case'><input type='checkbox' value='" + esc(c) + "'" + ((affEdition[c] || []).includes(mat) ? " checked" : "") + " /> " + esc(c) + "</label>").join("");
+      "<label class='case'><input type='checkbox' value='" + esc(c) + "'" + (cochees.includes(c) ? " checked" : "") + " /> " + esc(c) + "</label>").join("");
+    signalerMatiere();
   }
-  $("p-matiere").addEventListener("change", proposerClasses);
-  $("p-classes").addEventListener("change", (e) => {
-    const mat = $("p-matiere").value, c = e.target.value, l = (affEdition[c] || []).filter((m) => m !== mat);
-    if (e.target.checked) l.push(mat);
-    if (l.length) affEdition[c] = l; else delete affEdition[c];
-    afficherAffEdition();
-  });
-  function afficherAffEdition() {
-    const classes = trierClasses(Object.keys(affEdition));
+  $("p-matiere").addEventListener("change", () => proposerClasses(classesCochees()));
+  $("p-classes").addEventListener("change", signalerMatiere);
+  function signalerMatiere() {
+    const mat = $("p-matiere").value, cochees = classesCochees(), siennes = profEdite ? matieresDuProf(profEdite) : [];
     // Même matière et même classe chez un collègue : permis (remplacement…), mais signalé
-    const conflits = (profs || []).filter((p) => p.statut !== "inactif" && (!profEdite || p.uid !== profEdite.uid))
-      .flatMap((p) => { const a = affectationsDe(p); return classes.flatMap((c) => (a[c] || []).filter((m) => affEdition[c].includes(m)).map((m) => m + " en " + c + " (" + p.nom + ")")); });
-    $("p-aff").innerHTML = (classes.length ? classes.map((c) => "<p class='aff-classe'><b>" + esc(c) + "</b>" + affEdition[c].map((m) =>
-      "<button type='button' class='puce-succ' data-aff-classe='" + esc(c) + "' data-aff-mat='" + esc(m) + "' aria-label='Retirer " + esc(m) + " en " + esc(c) + "'>" + esc(m) + " ✕</button>").join("") + "</p>").join("")
-      : "<p class='ar-aide'>Aucune matière confiée pour l'instant.</p>") +
-      (conflits.length ? "<p class='info'>ℹ️ Déjà confié à un collègue : " + esc(conflits.join(", ")) + ". Les deux pourront saisir ces notes.</p>" : "");
-    $("p-aff").querySelectorAll("[data-aff-mat]").forEach((b) => b.addEventListener("click", () => {
-      const c = b.dataset.affClasse; affEdition[c] = affEdition[c].filter((m) => m !== b.dataset.affMat);
-      if (!affEdition[c].length) delete affEdition[c];
-      proposerClasses(); afficherAffEdition();
-    }));
+    const collegues = (profs || []).filter((p) => !profEdite || p.uid !== profEdite.uid).flatMap((p) => classesDuProf(p, mat).filter((c) => cochees.includes(c)).map((c) => c + " (" + p.nom + ")"));
+    $("p-aff").innerHTML = (siennes.length > 1 ? "<p class='info'>ℹ️ Ce compte a plusieurs matières : " + esc(siennes.join(", ")) + ". Seule la matière choisie ci-dessus sera gardée.</p>" : "") +
+      (collegues.length ? "<p class='info'>ℹ️ " + esc(mat) + " est déjà confié à un collègue en " + esc(collegues.join(", ")) + ". Les deux pourront saisir ces notes.</p>" : "");
   }
   $("btn-p-annuler").addEventListener("click", () => editerProf(null));
   $("btn-create-prof").addEventListener("click", (ev) => occupe(ev.currentTarget, async () => {
-    if (!Object.keys(affEdition).length && !(profEdite && confirm("Aucune matière confiée : cet enseignant ne pourra plus rien saisir. Enregistrer quand même ?"))) {
-      if (!profEdite) showStatus("status-prof", "Choisissez au moins une matière et une classe.", false);
-      return;
-    }
-    const aff = JSON.parse(JSON.stringify(affEdition));
+    const mat = $("p-matiere").value, classes = classesCochees();
+    if (!mat || (!classes.length && !profEdite)) { showStatus("status-prof", "Choisissez la matière, puis au moins une classe.", false); return; }
+    if (!classes.length && !confirm("Aucune classe cochée : cet enseignant ne pourra plus rien saisir. Enregistrer quand même ?")) return;
+    const aff = Object.fromEntries(classes.map((c) => [c, [mat]]));
     try {
       if (profEdite) {
         const nom = profEdite.nom;
         await updateDoc(doc(db, "utilisateurs", profEdite.uid), { affectations: aff });
         editerProf(null);
-        showStatus("status-prof", "Matières et classes de " + nom + " enregistrées. Elles s'appliquent tout de suite.", true);
+        showStatus("status-prof", "Matière et classes de " + nom + " enregistrées. Elles s'appliquent tout de suite.", true);
         return;
       }
       const nom = $("p-nom").value.trim().replace(/\s+/g, " "), email = $("p-email").value.trim().toLowerCase(), password = $("p-password").value;
@@ -3690,7 +3847,7 @@
       await creerCompteSansDeconnecter(email, password, (uid) => setDoc(doc(db, "utilisateurs", uid), { nom, email, role: "prof", statut: "actif", affectations: aff }));
       $("p-nom").value = ""; $("p-email").value = ""; $("p-password").value = "";
       editerProf(null);
-      showStatus("status-prof", "Compte créé pour " + nom + ". À lui remettre : identifiant « " + email + " », mot de passe « " + password + " ».", true);
+      showStatus("status-prof", "Compte créé pour " + nom + ". À lui remettre :", true, [["Identifiant", email], ["Mot de passe", password]]);
     } catch (e) { showStatus("status-prof", messageErreur(e), false); }
   }));
 
@@ -3739,7 +3896,7 @@
     if (stopAnnonces) return;
     stopAnnonces = onSnapshot(query(collection(db, "annonces"), where("annee_scolaire", "==", ANNEE_SCOLAIRE)), (snap) => {
       const l = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort(parDate);
-      $("an-liste").innerHTML = l.length ? l.map((a) => carteAnnonce(a, "<button class='btn danger petit' type='button' data-an-suppr='" + esc(a.id) + "'>Supprimer</button>")).join("") : "<div class='vide'>📭 Aucune annonce cette année.</div>";
+      $("an-liste").innerHTML = l.length ? l.map((a) => carteAnnonce(a, "<button class='btn danger petit btn-ico' type='button' data-an-suppr='" + esc(a.id) + "' title='Supprimer' aria-label='Supprimer : " + esc(a.titre) + "'>✖<span class='lib'> Supprimer</span></button>")).join("") : "<div class='vide'>📭 Aucune annonce cette année.</div>";
       $("an-liste").querySelectorAll("[data-an-suppr]").forEach((b) => b.addEventListener("click", () => {
         if (!confirm("Supprimer cette annonce ? Elle disparaît du portail (une notification déjà reçue reste sur les téléphones).")) return;
         occupe(b, async () => { try { await deleteDoc(doc(db, "annonces", b.dataset.anSuppr)); } catch (e) { showStatus("status-annonce", messageErreur(e), false); } });
@@ -3804,22 +3961,49 @@
     }
     if (p.role === "eleve") demandes.push([where("cible", "==", "eleve"), where("eleves_uids", "array-contains", uid)]);
     const recu = demandes.map(() => null);   // null : en attente ; false : refusé ; sinon liste d'annonces
+    let complet = true;   // faux si une réponse vient de la mémoire (hors connexion)
+    // Chacun peut retirer une annonce de son écran (l'école et les autres la gardent), et annuler pendant quelques secondes.
+    // Un message de discipline ne se retire pas : l'élève pourrait le faire disparaître avant que sa famille le lise.
+    const retirable = (a) => a.type !== "discipline", cleAn = (id) => "an:" + id;
+    let retrait = null;
+    const retirer = (ids) => {
+      if (retrait) clearTimeout(retrait.fin);
+      masquer(ids.map(cleAn));
+      retrait = { ids, fin: setTimeout(() => { retrait = null; afficherListe(); }, 8000) };
+      afficherListe();
+      const b = zone.querySelector("[data-an-annuler]"); if (b) b.focus({ preventScroll: true });
+    };
+    zone.onclick = (e) => {
+      const b = e.target.closest("[data-an-masquer], [data-an-tout], [data-an-annuler]");
+      if (!b) return;
+      if (b.dataset.anMasquer) retirer([b.dataset.anMasquer]);
+      else if ("anTout" in b.dataset) retirer(Array.from(zone.querySelectorAll("[data-an-masquer]"), (x) => x.dataset.anMasquer));
+      else if (retrait) { clearTimeout(retrait.fin); masquer(retrait.ids.map(cleAn), false); retrait = null; afficherListe(); }
+    };
     let derniere = 0;   // date (celle du serveur, l'horloge du téléphone peut être fausse) de l'annonce la plus récente
     const afficherListe = () => {
       if (!session || session.uid !== uid || recu.includes(null)) return;
-      const liste = recu.flatMap((x) => x || []).sort(parDate);
+      const toutes = recu.flatMap((x) => x || []).sort(parDate), ids = new Set(toutes.map((a) => cleAn(a.id)));
+      const oubliees = complet && !recu.includes(false) ? [...masque].filter((c) => c.startsWith("an:") && !ids.has(c)) : [];
+      if (oubliees.length) masquer(oubliees, false);   // annonces effacées par l'école : inutile de s'en souvenir
+      const liste = toutes.filter((a) => !masque.has(cleAn(a.id)));
       let vu = 0; try { vu = Number(localStorage.getItem(cleLu)) || 0; } catch (e) {}
-      derniere = Math.max(0, ...liste.map((a) => dateDe(a.cree_le) ? dateDe(a.cree_le).getTime() : 0));
+      derniere = Math.max(0, ...toutes.map((a) => dateDe(a.cree_le) ? dateDe(a.cree_le).getTime() : 0));
       const neuf = (a) => (dateDe(a.cree_le) || new Date()).getTime() > vu, n = liste.filter(neuf).length;
-      zone.innerHTML = liste.length ? liste.map((a) => carteAnnonce(p.role === "eleve" ? { ...a, eleves_noms: null } : a, "", neuf(a))).join("")
-        : recu.length && recu.every((x) => x === false) ? "<div class='alerte'>Les annonces n'ont pas pu être chargées. Vérifiez votre connexion, puis rechargez la page.</div>" : "<div class='vide'>📭 Aucune annonce pour l'instant.</div>";
+      const barre = !retrait ? "" : "<div class='an-retire' role='status'>" + (retrait.ids.length > 1 ? retrait.ids.length + " messages supprimés." : "Message supprimé.") + " <button class='lien-simple' type='button' data-an-annuler>Annuler</button></div>";
+      const premiere = retrait && toutes.find((a) => retrait.ids.includes(a.id));
+      const cartes = toutes.map((a) => a === premiere ? barre : !liste.includes(a) ? "" :
+        carteAnnonce(p.role === "eleve" ? { ...a, eleves_noms: null } : a, retirable(a) ? croix("Supprimer ce message : " + a.titre, " data-an-masquer='" + esc(a.id) + "'") : "", neuf(a))).join("");
+      zone.innerHTML = cartes + (liste.length ? (liste.filter(retirable).length > 1 ? "<button class='lien-simple an-tout' type='button' data-an-tout>Tout supprimer</button>" : "")
+        : recu.length && recu.every((x) => x === false) ? "<div class='alerte'>Les annonces n'ont pas pu être chargées. Vérifiez votre connexion, puis rechargez la page.</div>" : "<div class='vide'>📭 Aucune annonce pour l'instant.</div>");
       document.querySelectorAll("[data-non-lues]").forEach((b) => { b.textContent = n; b.hidden = !n; });
       if (estProf() ? $("panel-infos").classList.contains("actif") : $("vue-eleve").dataset.evue === "annonces") marquerLues();
     };
     marquerLues = () => { try { if (derniere) localStorage.setItem(cleLu, String(derniere)); } catch (e) {} document.querySelectorAll("[data-non-lues]").forEach((b) => { b.hidden = true; }); };
     stopsLecteur = demandes.map((w, i) => onSnapshot(query(collection(db, "annonces"), where("annee_scolaire", "==", ANNEE_SCOLAIRE), ...w),
-      (snap) => { recu[i] = snap.docs.map((d) => ({ id: d.id, ...d.data() })); afficherListe(); },
+      (snap) => { recu[i] = snap.docs.map((d) => ({ id: d.id, ...d.data() })); if (snap.metadata && snap.metadata.fromCache) complet = false; afficherListe(); },
       (e) => { console.warn("Annonces :", e); recu[i] = false; afficherListe(); }));
+    stopsLecteur.push(() => { if (retrait) clearTimeout(retrait.fin); });
     afficherListe();
   }
   let marquerLues = () => {};
@@ -3842,7 +4026,8 @@
     if (!(await getDoc(ref)).exists()) await setDoc(ref, { uid: session.uid, role: session.profil.role, endpoint: sub.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, cree_le: serverTimestamp() });
   }
   // La demande s'ouvre dans une fenêtre après la connexion (le navigateur exige un clic avant sa propre question).
-  // « Plus tard » : elle revient 5 jours après, ou à la prochaine connexion ; un rappel discret reste dans la page.
+  // « Plus tard » : elle revient 5 jours après, ou à la prochaine connexion. « Ne plus me demander » : elle ne revient pas.
+  // Le réglage reste toujours accessible dans « Annonces ».
   let vientDeSeConnecter = false, notifProposee = false;
   const dlgNotif = $("dlg-notif");
   async function preparerNotifications(zone) {
@@ -3852,19 +4037,21 @@
     const iphone = /iphone|ipad|ipod/i.test(navigator.userAgent), installee = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
     let attente = 0; try { attente = Number(localStorage.getItem(clePlusTard)) || 0; } catch (e) {}
     const plusTard = () => { try { localStorage.setItem(clePlusTard, String(Date.now() + 5 * 86400000)); } catch (e) {} };
-    const ouvrir = (titre, texte, activable) => {
+    const ouvrir = (titre, texte, activable, seule) => {
+      $("btn-notif-jamais").hidden = !seule;
       $("dlg-notif-titre").textContent = titre; $("dlg-notif-texte").innerHTML = texte;
       $("btn-notif-oui").hidden = !activable; $("btn-notif-non").textContent = activable ? "Plus tard" : "J'ai compris";
       cacherStatus("status-notif");
       $("btn-notif-non").onclick = () => dlgNotif.close();
+      $("btn-notif-jamais").onclick = () => { masquer(["notif"]); dlgNotif.close(); };
       dlgNotif.onclose = plusTard;
       if (!dlgNotif.open) dlgNotif.showModal();
     };
-    // Rappel discret dans la page, et fenêtre si c'est le moment
+    // Réglage dans la page, et fenêtre si c'est le moment
     const inviter = (titre, texte, activable) => {
-      zone.innerHTML = "<p class='notif-ok'>🔕 Notifications désactivées sur cet appareil. <button type='button' class='lien' id='btn-notif-ouvrir'>" + (activable ? "Activer" : "Comment faire ?") + "</button></p>";
+      zone.innerHTML = "<p class='notif-ok'>🔕 Notifications désactivées <button type='button' class='lien-simple' id='btn-notif-ouvrir'>" + (activable ? "Activer" : "Comment faire ?") + "</button></p>";
       $("btn-notif-ouvrir").addEventListener("click", () => ouvrir(titre, texte, activable));
-      if (!notifProposee && (vientDeSeConnecter || Date.now() > attente)) ouvrir(titre, texte, activable);
+      if (!notifProposee && !masque.has("notif") && (vientDeSeConnecter || Date.now() > attente)) ouvrir(titre, texte, activable, true);
       notifProposee = true;
     };
     if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
@@ -3883,10 +4070,11 @@
     try { reg = await navigator.serviceWorker.ready; sub = await reg.pushManager.getSubscription(); } catch (e) { return; }
     if (!session || session.uid !== uid) return;
     const actives = () => {
-      zone.innerHTML = "<p class='notif-ok'>🔔 Notifications activées sur cet appareil. <button type='button' class='lien' id='btn-notif-couper'>Désactiver</button></p>";
+      zone.innerHTML = "<p class='notif-ok'>🔔 Notifications activées <button type='button' class='lien-simple' id='btn-notif-couper'>Désactiver</button></p>";
       $("btn-notif-couper").addEventListener("click", (ev) => occupe(ev.currentTarget, async () => {
         try { const s = await reg.pushManager.getSubscription(); if (s) { await deleteDoc(doc(db, "abonnements", await idAbonnement(s.endpoint))); } } catch (e) { console.error(e); return; }
         try { localStorage.setItem("cmc_notif_non_" + uid, "1"); } catch (e) {}
+        masquer(["notif"]);   // refus clair : on ne redemande pas
         notifProposee = true; proposer();
       }));
     };
@@ -3899,6 +4087,7 @@
       s = s || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: octets(cle) });
       await enregistrerAbonnement(s);
       try { localStorage.removeItem("cmc_notif_non_" + uid); } catch (e) {}
+      masquer(["notif"], false);
       dlgNotif.onclose = null; if (dlgNotif.open) dlgNotif.close();
       actives();
     };
@@ -4086,6 +4275,7 @@
       onSnapshot(doc(db, "utilisateurs", uid), (snap) => {
         if (attendre(snap, !snap.exists())) return;
         const avant = profil; profil = snap;
+        if (avant && avant.exists() && !snap.exists()) { location.reload(); return; }   // compte supprimé par l'école
         if (avant && snap.exists() && session && (session.profil.classe !== snap.data().classe || session.profil.statut !== snap.data().statut)) {
           session.profil = snap.data(); preparerLecteur($("annonces-eleve"), $("notif-eleve"));   // nouvelle classe : ses annonces
         }
@@ -4113,6 +4303,10 @@
     // Un ancien élève (parti ou retiré) ne voit que ses propres années, jamais l'année en cours de son ancienne classe
     const actif = !profil || profil.statut !== "inactif";
     $("eleve-info").hidden = actif;
+    if (!actif) {
+      const parti = dateRetrait(profil), fin = parti && new Date(parti.getTime() + (profil.depart ? JOURS_DEPART : JOURS_REINTEGRATION) * JOUR_MS);
+      $("eleve-info").textContent = "⚠️ Vous n'êtes plus inscrit(e) au CMC : vos bulletins restent consultables" + (fin > new Date() ? " jusqu'au " + fin.toLocaleDateString("fr-FR") + ". Pensez à les enregistrer." : ".");
+    }
     let annees = parAnnee ? Object.keys(parAnnee) : ((profil && profil.historique_annees) || []);
     if (actif && !annees.includes(ANNEE_SCOLAIRE)) annees.push(ANNEE_SCOLAIRE);
     annees = Array.from(new Set(annees)).sort().reverse();

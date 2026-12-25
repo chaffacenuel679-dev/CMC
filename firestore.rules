@@ -1,5 +1,6 @@
 rules_version = '2';
-// Règles v5 : enseignants (matières ET classes), annonces, notifications, notes intouchables après clôture
+// Règles v6 : enseignants (matière ET classes), annonces, notifications, notes intouchables après clôture,
+// comptes supprimés sur le site effacés aussi de la base
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -17,8 +18,7 @@ service cloud.firestore {
     function monBulletinS1(annee) { return request.auth.uid + '_' + annee + '_S1'; }
 
     // Profils : chacun lit le sien, l'admin lit tout, un enseignant lit les élèves de ses classes.
-    // Le rôle d'un compte ne peut pas être changé, et un compte n'est jamais supprimé
-    // (les anciens élèves gardent l'accès à leurs bulletins)
+    // Le rôle d'un compte ne peut pas être changé.
     match /utilisateurs/{uid} {
       allow read: if connecte() && (request.auth.uid == uid || estAdmin()
                   || (resource.data.role == 'eleve' && enseigneEn(resource.data.classe)));
@@ -28,7 +28,11 @@ service cloud.firestore {
                     && (resource.data.role != 'eleve'
                         || !(resource.data.get('statut', 'actif') == 'inactif' && request.resource.data.get('statut', 'actif') != 'inactif')
                         || (resource.data.get('retire_le', null) is timestamp && request.time < resource.data.retire_le + duration.value(10, 'd')));
-      allow delete: if false;
+      // Suppression : un enseignant à tout moment ; un élève seulement 10 jours après son retrait, ou un an après son départ
+      // en fin d'année (sa famille garde le temps de récupérer ses bulletins). Un compte administrateur ne se supprime pas ici.
+      allow delete: if estAdmin() && (resource == null || resource.data.role == 'prof'
+                    || (resource.data.role == 'eleve' && resource.data.get('statut', 'actif') == 'inactif' && resource.data.get('retire_le', null) is timestamp
+                        && request.time > resource.data.retire_le + duration.value(resource.data.get('depart', false) == true ? 365 : 10, 'd')));
     }
 
     // Bulletins : un élève lit les siens ; lire un bulletin qui n'existe pas encore n'est pas refusé.
