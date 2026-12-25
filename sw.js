@@ -2,7 +2,7 @@
 // - Les pages viennent toujours d'internet en priorité : l'application est donc toujours à jour.
 // - Sans connexion, une page « Pas de connexion internet » s'affiche au lieu d'une erreur.
 // - Les données (Firebase) ne sont jamais mises en cache ici.
-const VERSION = "cmc-v7";
+const VERSION = "cmc-v8";
 const FICHIERS = ["./hors-ligne.html", "./icones/icone-192.png", "./manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {
@@ -31,7 +31,7 @@ self.addEventListener("fetch", (e) => {
       caches.open(VERSION).then((c) => c.put(req, copie));
     }
     return r;
-  }).catch(() => caches.match(req)));
+  }).catch(() => caches.match(req).then((copie) => copie || Response.error())));
 });
 
 // ---- Notifications de l'école (reçues même quand l'application est fermée) ----

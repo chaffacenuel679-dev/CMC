@@ -23,5 +23,6 @@
     <p>Les résultats sont enregistrés en ligne. Vérifiez votre connexion (données mobiles ou Wi-Fi), puis réessayez.</p>
     <button type="button" onclick="location.reload()">Réessayer</button>
   </main>
+  <script>window.addEventListener("online", function () { location.reload(); });   // le réseau revient : le portail s'ouvre tout seul</script>
 </body>
 </html>

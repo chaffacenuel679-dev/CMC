@@ -10,8 +10,8 @@
 <style>
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
-  body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; font-size: 16px; line-height: 1.6; color: #15231D; background: #F3F6F4; }
-  header { background: linear-gradient(135deg, #163D2F, #1D4D3B); color: #fff; padding: 22px 16px; }
+  body { margin: 0; padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); font-family: "Segoe UI", system-ui, sans-serif; font-size: 16px; line-height: 1.6; color: #15231D; background: #F3F6F4; }
+  header { background: linear-gradient(135deg, #163D2F, #1D4D3B); color: #fff; padding: calc(22px + env(safe-area-inset-top)) 16px 22px; }
   header div { max-width: 760px; margin: 0 auto; display: flex; align-items: center; gap: 14px; }
   header img { width: 52px; height: 52px; border-radius: 50%; flex: none; }
   header b { display: block; font-size: 17px; }
@@ -41,7 +41,7 @@
 </header>
 <main>
   <h1>Confidentialité et conditions d'utilisation</h1>
-  <p class="maj">Dernière mise à jour : novembre 2026</p>
+  <p class="maj">Dernière mise à jour : décembre 2026</p>
   <ul class="nav">
     <li><a href="#confidentialite">Politique de confidentialité</a></li>
     <li><a href="#conditions">Conditions d'utilisation</a></li>
@@ -93,7 +93,7 @@
     <li>pour les administrateurs, le dernier choix de classe dans l'écran de clôture ;</li>
     <li>la protection contre les robots de Google (reCAPTCHA, utilisée par Firebase App Check), qui peut déposer un cookie technique de sécurité ;</li>
     <li>l'application installable (service worker) qui affiche un message lorsque la connexion internet est coupée et reçoit les notifications ;</li>
-    <li>les notifications, uniquement si vous les acceptez : elles passent, chiffrées, par le service de votre navigateur (Google, Apple, Mozilla ou Microsoft). Un message personnel n'y est jamais détaillé, et vous pouvez les désactiver à tout moment ;</li>
+    <li>les notifications, uniquement si vous les acceptez : elles passent, chiffrées, par le service de votre navigateur (Google, Apple, Mozilla ou Microsoft). Un message personnel n'y est jamais détaillé. Elles continuent après « Déconnexion » ; vous pouvez les désactiver à tout moment dans « Annonces » ;</li>
     <li>la date de votre dernière lecture des annonces.</li>
   </ul>
 

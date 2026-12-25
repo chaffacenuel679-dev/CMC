@@ -61,7 +61,7 @@ export default async function handler(req, res) {
   if (!vapid) return res.status(503).json({ erreur: "non-configure" });
 
   const jeton = String(req.headers.authorization || "");
-  const { annonce, uids } = req.body && typeof req.body === "object" ? req.body : {};
+  const { annonce, uids, complet } = req.body && typeof req.body === "object" ? req.body : {};
   if (!/^Bearer [\w.-]+$/.test(jeton) || typeof annonce !== "string" || !/^[^/]{1,150}$/.test(annonce) || !Array.isArray(uids)) return res.status(400).json({ erreur: "demande" });
   const entetes = { authorization: jeton, "content-type": "application/json" };
   if (req.headers["x-firebase-appcheck"]) entetes["x-firebase-appcheck"] = String(req.headers["x-firebase-appcheck"]);
@@ -74,11 +74,14 @@ export default async function handler(req, res) {
   if (!rL.ok || !rA.ok) return res.status([401, 403].includes(rL.status) ? 403 : 502).json({ erreur: "acces" });
   const a = champs(await rA.json());
   const voulus = new Set(a.cible === "eleve" ? a.eleves_uids : uids);
+  // « complet » : la liste reçue contient déjà l'administration et les enseignants actifs (les comptes désactivés n'y sont pas).
+  // Une page ouverte avant cette version ne l'envoie pas : l'équipe est alors ajoutée d'après ses abonnements.
+  const ajouterEquipe = a.cible === "tous" && complet !== true;
   const appareils = new Map();   // un téléphone partagé par deux enfants ne sonne qu'une fois
   for (const l of await rL.json()) {
     if (!l.document) continue;
     const s = { ...champs(l.document), nom: l.document.name };
-    if (!voulus.has(s.uid) && !(a.cible === "tous" && (s.role === "prof" || s.role === "admin"))) continue;
+    if (!voulus.has(s.uid) && !(ajouterEquipe && (s.role === "prof" || s.role === "admin"))) continue;
     let hote = ""; try { const u = new URL(s.endpoint); hote = u.protocol === "https:" ? u.hostname : ""; } catch { /* adresse invalide */ }
     if (!SERVICES.some((r) => r.test(hote))) continue;
     if (!appareils.has(s.endpoint)) appareils.set(s.endpoint, { ...s, noms: [] });
