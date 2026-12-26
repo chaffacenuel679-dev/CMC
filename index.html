@@ -2183,6 +2183,14 @@
     try { if (Date.now() - Number(localStorage.getItem("cmc_purge") || 0) < 20 * 3600000) return; } catch (e) {}
     purgeComptes = true;
     try {
+      // Annonces des années passées : elles ne s'affichent plus nulle part
+      const anciennes = await lireTout("annonces", where("annee_scolaire", "<", ANNEE_SCOLAIRE));
+      for (let i = 0; i < anciennes.length; i += 400) {   // 500 écritures au plus par envoi
+        const lot = writeBatch(db);
+        anciennes.slice(i, i + 400).forEach((d) => lot.delete(d.ref));
+        await lot.commit();
+      }
+      if (anciennes.length) programmerEspace();
       const ilYa = (jours) => Date.now() - jours * JOUR_MS;
       const profsSupprimes = await lireTout("utilisateurs", where("role", "==", "prof"), where("statut", "==", "inactif"));
       const elevesRetires = await lireTout("utilisateurs", where("retire_le", "<=", Timestamp.fromDate(new Date(ilYa(JOURS_REINTEGRATION)))));
@@ -3105,6 +3113,7 @@
           : { classe: sel.value, historique_annees: arrayUnion(ANNEE_SCOLAIRE) }));
       await parPaquets(taches, 20, (n, total) => showStatus("status-passage", "Passage en cours : " + n + " / " + total + " élèves…", true));
       await setDoc(doc(db, "config", "annee_active"), { valeur: nouvelleAnnee, annees_archivees: arrayUnion(ANNEE_SCOLAIRE) }, { merge: true });
+      try { localStorage.removeItem("cmc_purge"); } catch (e) {}   // les annonces de l'année finie s'effacent à la prochaine ouverture
       showStatus("status-passage", "Passage effectué. Nouvelle année scolaire active : " + nouvelleAnnee + ". " + departs + " départ(s) retiré(s) des listes.", true);
       $("table-succession").innerHTML = "";
       $("passage-etat").innerHTML = "";
