@@ -51,6 +51,7 @@ Un enseignant a une seule matière, dans une ou plusieurs classes (`affectations
 | Élève retiré | Réintégration possible 10 jours. Ensuite : compte, notes non clôturées, messages personnels et téléphones effacés |
 | Élève parti en fin d'année | La même chose, un an après son départ |
 | Annonce supprimée | Effacée tout de suite |
+| Annonces d'une année passée | Effacées au nettoyage qui suit le passage d'année |
 | Archive mise à la corbeille | Effacée après 20 jours |
 
 - Le nettoyage se fait seul, une fois par jour, quand un administrateur ouvre le portail (règles v6 nécessaires).
