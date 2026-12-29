@@ -94,7 +94,7 @@ export default async function handler(req, res) {
   for (let i = 0; i < liste.length; i += 40) await Promise.all(liste.slice(i, i + 40).map(async (s) => {
     try {
       const r = await fetch(s.endpoint, { method: "POST", signal: AbortSignal.timeout(8000), redirect: "error", body: chiffrer(message, s.p256dh, s.auth),
-        headers: { authorization: enTeteVapid(s.endpoint, vapid), "content-encoding": "aes128gcm", "content-type": "application/octet-stream", ttl: "259200", urgency: "high" } });
+        headers: { authorization: enTeteVapid(s.endpoint, vapid), "content-encoding": "aes128gcm", "content-type": "application/octet-stream", ttl: "2419200" /* 4 semaines : un téléphone sans réseau reçoit le message à son retour */, urgency: "high" } });
       if (r.ok) { envoyes++; return; }
       echecs++;
       // Application désinstallée ou notifications coupées : l'abonnement ne sert plus
