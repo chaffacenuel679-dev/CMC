@@ -1,6 +1,6 @@
 rules_version = '2';
-// Règles v6 : enseignants (matière ET classes), annonces, notifications, notes intouchables après clôture,
-// comptes supprimés sur le site effacés aussi de la base
+// Règles v7 : enseignants (matière ET classes), annonces, notifications, notes intouchables après clôture,
+// comptes supprimés sur le site effacés aussi de la base, notes saisies par un enseignant forcément entre 0 et 20
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -47,6 +47,33 @@ service cloud.firestore {
         return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['expire_le'])
           && resource.data.get('annee_scolaire', '') != anneeActive();
       }
+      // Une note saisie est un nombre de 0 à 20 : vérifié ici aussi, car le contrôle du site peut être contourné.
+      // (Comparer un texte à un nombre est une erreur, donc un refus. Écriture courte : 1000 calculs au plus par demande.)
+      function note(v) { return v >= 0 && v <= 20; }
+      function matiereCorrecte(m) {
+        return m.keys().hasOnly(['interro1', 'interro2', 'interro3', 'devoir1', 'devoir2', 'valeur'])
+          && note(m.get('interro1', 0)) && note(m.get('interro2', 0)) && note(m.get('interro3', 0))
+          && note(m.get('devoir1', 0)) && note(m.get('devoir2', 0)) && note(m.get('valeur', 0));
+      }
+      // Pas de boucle dans les règles : les matières modifiées sont regardées une à une (4 au plus par envoi, le site en envoie 3)
+      function notesCorrectes(notes, changees, mats) {
+        let n = mats.size();
+        return n <= 14
+          && (n <= 0 || !(mats[0] in changees) || matiereCorrecte(notes[mats[0]]))
+          && (n <= 1 || !(mats[1] in changees) || matiereCorrecte(notes[mats[1]]))
+          && (n <= 2 || !(mats[2] in changees) || matiereCorrecte(notes[mats[2]]))
+          && (n <= 3 || !(mats[3] in changees) || matiereCorrecte(notes[mats[3]]))
+          && (n <= 4 || !(mats[4] in changees) || matiereCorrecte(notes[mats[4]]))
+          && (n <= 5 || !(mats[5] in changees) || matiereCorrecte(notes[mats[5]]))
+          && (n <= 6 || !(mats[6] in changees) || matiereCorrecte(notes[mats[6]]))
+          && (n <= 7 || !(mats[7] in changees) || matiereCorrecte(notes[mats[7]]))
+          && (n <= 8 || !(mats[8] in changees) || matiereCorrecte(notes[mats[8]]))
+          && (n <= 9 || !(mats[9] in changees) || matiereCorrecte(notes[mats[9]]))
+          && (n <= 10 || !(mats[10] in changees) || matiereCorrecte(notes[mats[10]]))
+          && (n <= 11 || !(mats[11] in changees) || matiereCorrecte(notes[mats[11]]))
+          && (n <= 12 || !(mats[12] in changees) || matiereCorrecte(notes[mats[12]]))
+          && (n <= 13 || !(mats[13] in changees) || matiereCorrecte(notes[mats[13]]));
+      }
       // Ce qu'un enseignant peut écrire : les notes de SES matières, dans SES classes, pour l'année en cours, semestre non clôturé
       function saisieProf(notesAvant) {
         let d = request.resource.data;
@@ -56,7 +83,8 @@ service cloud.firestore {
           && d.maj_par == profil().nom && d.maj_le == request.time
           && fiche(d.eleve_id).classe == d.classe && fiche(d.eleve_id).get('statut', 'actif') != 'inactif'
           && matieresDe(d.classe).size() > 0
-          && d.notes.diff(notesAvant).affectedKeys().hasOnly(matieresDe(d.classe));
+          && d.notes.diff(notesAvant).affectedKeys().hasOnly(matieresDe(d.classe))
+          && notesCorrectes(d.notes, d.notes.diff(notesAvant).affectedKeys(), matieresDe(d.classe));
       }
       allow read: if connecte() && (estAdmin() || resource == null || resource.data.eleve_id == request.auth.uid
                   || enseigneEn(fiche(resource.data.eleve_id).classe));

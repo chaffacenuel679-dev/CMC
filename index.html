@@ -2702,9 +2702,15 @@
     if (!modifiees.length) { grilleModifiee = false; showStatus("status-note", "Aucune modification à enregistrer pour " + nom + ".", true); return; }
     try {
       showStatus("status-note", "Enregistrement…", true);
-      await avecAlerteLenteur("status-note", setDoc(doc(db, "bulletins", idBulletin(eleveSelectionne, semestreActif)), {
-        eleve_id: eleveSelectionne, classe, semestre: semestreActif, annee_scolaire: ANNEE_SCOLAIRE, notes, cloture: false, maj_le: serverTimestamp(), maj_par: session.profil.nom || ""
-      }, { merge: true }));
+      // Les règles vérifient chaque note d'un enseignant, 4 matières au plus par envoi (ancien compte à plusieurs matières)
+      const mats = Object.keys(notes), parEnvoi = estProf() ? 3 : mats.length;
+      const ref = doc(db, "bulletins", idBulletin(eleveSelectionne, semestreActif));
+      const fiche = { eleve_id: eleveSelectionne, classe, semestre: semestreActif, annee_scolaire: ANNEE_SCOLAIRE, cloture: false, maj_par: session.profil.nom || "" };
+      await avecAlerteLenteur("status-note", (async () => {
+        for (let i = 0; i < mats.length; i += parEnvoi) {
+          await setDoc(ref, { ...fiche, notes: Object.fromEntries(mats.slice(i, i + parEnvoi).map((m) => [m, notes[m]])), maj_le: serverTimestamp() }, { merge: true });
+        }
+      })());
       modifiees.forEach(([input, v]) => { input.dataset.orig = v === null ? "" : v; });   // nouvelle base pour le prochain enregistrement
       grilleModifiee = false;
       showStatus("status-note", "Notes de " + nom + " enregistrées (" + (semestreActif === 1 ? "1er" : "2nd") + " semestre).", true);
@@ -2835,9 +2841,22 @@
     return inchangees;
   }
 
+  // Dernier contrôle avant de verrouiller : une note hors de 0 à 20 (écrite sans passer par ce site) bloque la clôture
+  function notesImpossibles(lignes, classe) {
+    const mats = [...matieresAcademiques(classe), "Conduite"], trouvees = [];
+    lignes.forEach((l) => ["d1", "d2"].forEach((k) => {
+      const d = l[k];
+      if (!d || d.cloture === true) return;
+      mats.forEach((m) => { if (Object.values((d.notes || {})[m] || {}).some((v) => v !== null && v !== undefined && !(typeof v === "number" && v >= 0 && v <= 20))) trouvees.push(l.el.nom + " (" + m + ")"); });
+    }));
+    if (trouvees.length) showStatus("status-cloture", "Note impossible (elle doit être entre 0 et 20) : " + trouvees.join(", ") + ". Corrigez-la, puis relancez la clôture.", false);
+    return trouvees.length > 0;
+  }
+
   async function cloturerS1(classe, bareme, eleves, confirmer) {
     showStatus("status-cloture", "Lecture des notes…", true);
     const lignes = await lireSemestres(eleves, [1]);
+    if (notesImpossibles(lignes, classe)) return;
     const statsExistantes = await lireStats(doc(db, "statistiques_classe", idStats(classe, 1)));
     if (statsExistantes.exists() && lignes.every((l) => l.d1 && l.d1.cloture === true)) {
       showStatus("status-cloture", "Le 1er semestre de " + classe + " est déjà clôturé.", false);
@@ -2876,6 +2895,7 @@
     const statsS1 = await lireStats(doc(db, "statistiques_classe", idStats(classe, 1)));
     if (!statsS1.exists()) { showStatus("status-cloture", "Clôturez d'abord le 1er semestre de " + classe + ".", false); return; }
     const lignes = await lireSemestres(eleves, [1, 2]);
+    if (notesImpossibles(lignes, classe)) return;
     const statsAnnExistantes = await lireStats(doc(db, "statistiques_classe", idStatsAnnuel(classe)));
     if (statsAnnExistantes.exists() && lignes.every((l) => l.d2 && l.d2.cloture === true)) {
       showStatus("status-cloture", "Le 2nd semestre de " + classe + " est déjà clôturé.", false);
